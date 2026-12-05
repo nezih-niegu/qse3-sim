@@ -1,0 +1,1139 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bbm, bm}
+\usepackage{graphicx,booktabs,xcolor,longtable}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage[section]{placeins}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\input{numbers.tex}
+\input{numbers_scaling.tex}
+\input{numbers_sizes.tex}
+\input{numbers_sweeps.tex}
+\input{numbers_bench.tex}
+\input{numbers_hs.tex}
+\input{numbers_quantum.tex}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newtheorem{scaling}{Scaling argument}
+\crefname{scaling}{Scaling argument}{Scaling arguments}
+\theoremstyle{remark}
+\newtheorem*{plain}{In plain terms}
+
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\km}{\,\mathrm{km}}
+\newcommand{\kmi}{\,\mathrm{km}^{-1}}
+\newcommand{\epsb}{\bar\epsilon}
+\newcommand{\K}{\mathcal{K}}
+
+\title{Chaos-Synchronized Formation Control of Agents Sharing an Entangled Internal State:\\
+A Mean-Field Model with $\mathrm{SU}(N)$ Internal Degrees of Freedom}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper studies a model swarm of $R$ relativistic point agents: idealized particles that move through space, possibly near the speed of light. Each agent also carries an $N$-level quantum internal state, a small quantum memory on board. Its Hamiltonian, the rule that makes that state change in time, is borrowed from three-flavor neutrino oscillations. The internal state couples to fictitious non-Abelian background fields, which push on the agent with a force that depends on its internal state. An $\mathrm{SU}(N)$ exchange interaction between agents, which amounts to a flavor swap, entangles them: the swarm ends up with one joint state of dimension $N^R$ instead of $R$ separate states. Each agent moves under forces computed from its reduced density matrix, the part of the joint state that describes that agent alone. This is a mean-field (Ehrenfest) coupling: the agent responds to the average of its quantum state.
+
+It is proved that the resulting actuation efficiency $\epsilon_r$, the length of an agent's charge vector relative to that of a pure (unentangled) state, is an exact function of purity: $\epsilon_r^2=(N\tr\rho_r^2-1)/(N-1)$. Entanglement therefore weakens how hard each agent can be pushed. Written in the Hilbert--Schmidt space of operators, where the reduced state is a coherence vector and a pair of agents a correlation tensor, the result holds in any generator basis, for any number of levels and for any group of agents; for three or more levels the efficiency becomes a function of the steering direction. Three basis-free certificates, valid for mixed as well as pure joint states, prove that the loss is entanglement and not noise. The paper then asks whether such a swarm can follow a chaotic global trajectory while holding its inter-agent distances. The controller has two layers. The upper layer is a set of Lorenz guidance oscillators, chaotic systems coupled in a ring and pinned to the global trajectory at a few anchor agents. The lower layer is a linear tracking loop that can be gain-scheduled on $\epsilon_r$, that is, that can raise its gain when the efficiency drops. Because the guidance coupling acts identically on every coordinate, the linearized synchronization problem reduces exactly to one comparison: the smallest eigenvalue of the coupling matrix against the largest (finite-time) Lyapunov exponent of the reference, the rate at which chaos separates nearby paths. Each agent's conditional exponent is then the local stretching of the flow minus its own coupling gain.
+
+Simulations use six $\mathrm{SU}(3)$ agents, a 729-dimensional joint state. The slowest synchronization mode of the full nonlinear network follows the prediction to within $\NCheckGapPct\%$ in amplitude, and tracking exponents measured with Benettin twins agree with the linear prediction to within $\NMechMaxRelErr\%$. Per-agent three-dimensional Lyapunov phase diagrams locate where followers are locally unstable: on average $\NEnsUnstFollMean\%$ of the settled time, and at most $\NEnsUnstFollMax\%$, even though their average exponents are negative. Over ten non-overlapping attractor segments, the time-averaged worst-pair distance error is $\NEnsNaiveMean\pm\NEnsNaiveSd\%$ for a controller designed for a single unentangled agent and $\NEnsAwareMean\pm\NEnsAwareSd\%$ for the entanglement-aware controller, against $\NEnsUnentMean\pm\NEnsUnentSd\%$ without entanglement. Ablations, runs that switch off one ingredient at a time, separate the roles of gain scheduling and of an entanglement governor. Repeated for every swarm size from one to eleven agents (a joint state of $\NScDimMax$ amplitudes) over a horizon of $\NScDuration\km$, the aware controller holds $\langle D\rangle$ between $\NScAwareRangeLo$ and $\NScAwareRangeHi\%$. The naive controller loses formation from eight agents on, as entanglement drives its efficiency toward zero. Repeated at every size, the entanglement and actuator sweeps show that more entanglement helps the aware controller and hurts the naive one at every size, but that larger swarms exhaust a weak actuator first. Per-size figures, including a three-dimensional Lyapunov phase diagram for every agent of every swarm, are given in an appendix. A benchmark of five tracking laws (PD, PI, PID, sliding-mode and model predictive control) shows that the law matters: sliding-mode and PID control lower the aware controller's error by a quarter to a third relative to PD, PID is by far the most tolerant of a controller that ignores entanglement, MPC pays off only when the actuator limit binds, and PI cannot hold a formation at all. The spread of the force operator exceeds its mean by a median factor of $\NSpreadMedianRatio$, so the mean-field coupling does not describe free quantum wave packets. Four further experiments ask what is genuinely quantum. Every agent violates the CGLMP Bell inequality against the rest of the swarm at every size from two to eight agents ($I_3=\QVaRMin$--$\QVaRMax$, against a classical bound of $2$), while no pair does from three agents on. Under continuous local dephasing the entanglement survives a run only if the registers' coherence time is about one second or longer. A classical swarm with no entanglement, whose agents are depolarized to the same efficiency, holds the formation equally well, so the effect on control is carried by the efficiency alone; and mean-field motion cannot violate a Bell inequality, which a fully quantum model of the motion does once its branches separate. The results apply to engineered agents whose actuators respond to internal expectation values, and the controller reads those values from the exact state, an idealization called here an oracle.
+\end{abstract}
+
+\tableofcontents
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Formation control asks a group of agents to move along a prescribed path while holding their relative positions \citep{Oh2015,OlfatiSaber2006,OlfatiSaber2007}; think of drones flying in a fixed shape. When the path is chaotic, as for chaotic mobile robots used in area coverage \citep{Nakamura2001}, the problem becomes one of synchronizing chaotic systems \citep{Pecora1990,Pecora1997}. Chaos means sensitive dependence on initial conditions: two copies of the same chaotic system that start almost together drift apart exponentially fast. Every agent therefore follows a trajectory that separates exponentially from its neighbors unless a coupling pulls it back. Master stability functions \citep{Pecora1998} and pinning control \citep{Wang2002}, in which only a few agents are tied directly to the target, answer when a network of such agents synchronizes.
+
+All of this assumes that each agent's state belongs to that agent. This paper considers agents whose internal state is quantum and shared. The setting is a model agent whose configuration has two parts. The first is a worldline in Minkowski space, its path through special-relativistic space-time. The second is a ray in $\mathbbm{C}^N$ (a point of $\mathbbm{C}P^{N-1}$), an $N$-component complex vector defined up to an overall factor, acted on by the symmetry group $\mathrm{SU}(N)$. The internal state evolves like a neutrino flavor state with matter refraction \citep{Wolfenstein1978,Mikheyev1985}. It couples to background non-Abelian fields through Wong's equations \citep{Wong1970}, the classical equations of motion of a particle that carries such a charge. These fields are fictitious: neutrinos carry no such charge. The neutrino Hamiltonian is used because it gives the internal dynamics realistic structure (mixing angles, oscillation lengths), not to claim that such agents exist.
+
+Placing $R$ agents together and letting them interact through an exchange term modeled on collective neutrino oscillations \citep{Pantaleone1992,Pehlivan2011,Cervia2019} produces an entangled joint state. An agent then has no state vector of its own. Every force that moves it must be computed from a reduced density matrix, the statistical description of one part of an entangled whole. Quantum consensus on networks \citep{Mazzarella2015,Shi2016} and density-matrix models of robotic swarms \citep{Mannone2026} study related shared-state dynamics. Here the question is how shared quantum state changes the \emph{kinematics}, the actual motion, of a chaotic formation.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A swarm model in which the exchange interaction is a flavor swap (\cref{lem:swap}) and the actuation efficiency is an exact function of purity (\cref{prop:purity}).
+\item A two-layer controller: chaotic guidance oscillators on a pinned ring, over a linear tracking loop with optional gain scheduling on $\epsilon_r$ and an optional entanglement governor.
+\item Stability statements for both layers (\cref{prop:sync,prop:conditional,prop:tracking}), tested against nonlinear simulations, and a scaling argument for the effect of entanglement on formation error (\cref{sc:shield}), tested on an ensemble with ablations.
+\item Per-agent three-dimensional Lyapunov phase diagrams that locate where on the attractor each agent is locally unstable.
+\item A scaling study from one to eleven agents (a joint state of up to $177{,}147$ amplitudes) over a horizon of $\NScDuration\km$. It includes the entanglement and actuator sweeps at every size and, in \cref{app:sizes}, the trajectories, time series and per-agent Lyapunov phase diagrams of every size. Its central finding: the naive controller loses formation as the swarm grows, while the aware controller does not.
+\item A benchmark of the tracking loop with five control laws (PD, PI, PID, SMC, MPC), with a linear analysis of each, a proof that PI cannot hold the formation, and tests on the ensemble, the actuator limit and every swarm size (\cref{sec:benchmark}).
+\item A Hilbert--Schmidt formulation of the reduced states (\cref{sec:hs}): a basis-free efficiency for any generators, levels and groups of agents, a directional efficiency for $N\ge3$, and three certificates that prove the efficiency loss is entanglement, tested numerically in \cref{sec:hsnum}.
+\item Tests of what is genuinely quantum (\cref{sec:quantum}): CGLMP Bell tests of the shared state, its survival under decoherence, a classical baseline on the full swarm, and a Bell test read out from the motion.
+\item A quantitative assessment of the model's mean-field coupling, which fails for free wave packets, and a statement of the regime in which the results hold.
+\end{enumerate}
+
+\Cref{sec:model} defines the model and \cref{sec:control} the controller. \Cref{sec:stability} gives the stability analysis, and \cref{sec:methods} describes how Lyapunov exponents are measured. \Cref{sec:experiments,sec:results} report the experiments, and \cref{sec:scaling} extends them to eleven agents over a long horizon. \Cref{sec:benchmark} compares five tracking control laws, and \cref{sec:hsnum} tests the Hilbert--Schmidt results of \cref{sec:hs}. \Cref{sec:quantum} tests whether the shared state, and the motion it drives, are genuinely quantum. \Cref{sec:validity} examines the mean-field approximation, and \cref{sec:discussion} discusses limitations.
+
+\paragraph{A guide for the non-specialist reader.} The paper combines three fields that rarely meet: quantum mechanics, chaos theory and control engineering. \Cref{tab:glossary} collects the central symbols and terms, each with a one-line meaning; they are used with exactly these meanings throughout. After each main result a short ``In plain terms'' note restates it without formulas. The story in one paragraph: each agent is steered by pushing on a quantum ``charge'' it carries. When agents become entangled, each one's charge shrinks, so the same push moves it less (\cref{prop:purity}). A controller that knows this can push harder to compensate; one that does not lets the formation drift apart. Separately, the path the swarm follows is chaotic, so the agents' guidance signals must be kept synchronized, and the paper shows exactly how strong the coupling between them must be (\cref{prop:sync}).
+
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{3.6cm}p{11.1cm}@{}}
+\caption{Glossary of the main symbols and terms, in order of first appearance.}\label{tab:glossary}\\
+\toprule
+Symbol / term & Meaning\\
+\midrule
+\endfirsthead
+\toprule
+Symbol / term & Meaning\\
+\midrule
+\endhead
+$R$, $N$ & number of agents; number of levels of each agent's internal state ($N=3$, the three neutrino flavors)\\
+$\ket\psi$, $\ket\Psi$ & internal state of one agent; joint state of the whole swarm, with $N^R$ complex amplitudes\\
+$\mathbbm{R}^3$, $\mathbbm{C}^N$ & ordinary three-dimensional space; the space of lists of $N$ complex numbers, where one agent's internal state lives\\
+$\mathbbm{1}$, $\mathbbm{1}_{\bar r}$ & identity matrix (ones on the diagonal, zeros elsewhere), which leaves every state unchanged; the identity on all agents except agent $r$. $\mathbbm{1}/N$ is the maximally mixed state: every level equally likely, no information\\
+$T_a$, $\mathrm{SU}(N)$ & the $N^2-1$ generators: basic Hermitian matrices whose combinations describe every rotation of the internal state\\
+charge $I^a$, $\bm I_r$ & expected value of each generator; the vector of these values is what the force fields push on\\
+entanglement & quantum correlation between agents: the joint state cannot be split into one state per agent\\
+reduced state $\rho_r$ & reduced density matrix: the description of agent $r$ alone, obtained by averaging over the rest of the swarm (partial trace)\\
+purity $\tr\rho_r^2$ & $1$ for an unentangled agent, down to $1/N$ for a maximally entangled one\\
+actuation efficiency $\epsilon_r$ & length of agent $r$'s charge relative to an unentangled agent; the fraction of a commanded push, aligned with the charge, it actually feels\\
+Hilbert--Schmidt space & the vector space of $N\times N$ matrices with inner product $\tr(A^\dagger B)$; its traceless Hermitian part has dimension $N^2-1$\\
+coherence vector $\bm I_r$ & the reduced state written as a vector in that space; in the Gell-Mann basis it is the charge\\
+directional efficiency $\eta_r$ & the force received with the field held in a fixed direction, relative to the best unentangled agent in that direction\\
+correlation tensor $\mathcal{T}_{rs}$ & the correlations of agents $r$ and $s$ as a matrix in the operator space\\
+mean-field (Ehrenfest) coupling & each agent moves under the \emph{average} force predicted by its quantum state\\
+reference $s_{\rm ref}$, $p_{\rm ref}$ & the chaotic global trajectory (Lorenz flow) the swarm must follow, in Lorenz coordinates and in km\\
+Lyapunov exponent $\lambda$ & average exponential rate at which nearby trajectories separate ($\lambda>0$) or converge ($\lambda<0$)\\
+guidance oscillator $s_r$ & a copy of the Lorenz system run by agent $r$ to generate its own target\\
+anchor, follower & agents whose oscillator is pinned to the reference with gain $\kappa_p$; agents coupled only to ring neighbors with gain $\kappa_c$\\
+$\K$, $\mu_{\min}$ & coupling matrix of the guidance network; its smallest eigenvalue, the weakest pull toward synchrony\\
+margin $\mu_{\min}/\lambda_{\max}$ & synchronization margin: above $1$ the coupling beats chaotic separation\\
+conditional exponent $\lambda_r$, local exponent $\lambda^{\rm loc}_r$ & agent $r$'s own separation rate with its neighbors fixed, averaged over a run or over a short window\\
+slot $p^*_r$, feed-forward $a^*_r$ & agent $r$'s target position in the formation; the target's acceleration, applied in advance\\
+tracking loop & the linear controller that steers each agent onto its slot\\
+mechanical exponent $\lambda_{\rm mech}$ & conditional exponent of the tracking loop (positions and velocities)\\
+gain scheduling & dividing the command by $\max(\epsilon_r,\epsilon_f)$ to make up for lost efficiency\\
+governor, throttle $\theta$ & a rule that slows the entangling interaction when any $\epsilon_r$ gets low\\
+aware / naive controller & with both gain scheduling and governor / with neither (designed as if agents were unentangled)\\
+$D(t)$, $\langle D\rangle$ & worst-pair relative distance error, and its time average over the settled part\\
+settled part & a run after its first third, once the initial transient has died out\\
+twins & slightly perturbed copies of a simulation used to measure Lyapunov exponents\\
+branch spread $\Sigma_r$ & how strongly the quantum force differs between components of the internal state\\
+RK4 & classical fourth-order Runge--Kutta method, the numerical integrator of the swarm simulations\\
+Strang splitting & a second-order integrator that applies each part of the Hamiltonian exactly in turn; for a closed system it preserves the norm exactly\\
+Bell inequality, CGLMP, $I_3$ & a bound, $I_3\le2$, on correlations between two parties that every local-realist model obeys; CGLMP is its form for three outcomes\\
+local-realist model & a model in which each outcome is fixed by the local setting and shared classical randomness\\
+$T_2$ & coherence time of an on-board register: how long its quantum superpositions survive\\
+PD, PI, PID & proportional--derivative, proportional--integral and proportional--integral--derivative feedback\\
+SMC & sliding-mode control: drive the error onto a surface on which it decays, with a bounded push\\
+MPC & model predictive control: plan the next corrections by optimization, respecting the actuator limit\\
+E1--E7, S1--S4, B1--B4 & the experiments of \cref{sec:experiments}, of the scaling study (\cref{sec:scaling}) and of the control-law benchmark (\cref{sec:benchmark})\\
+H1, Q1, V1--V3 & the Hilbert--Schmidt checks (\cref{sec:hsnum}) and the tests of quantumness (\cref{sec:quantum})\\
+\bottomrule
+\end{longtable}}
+
+%=====================================================================
+\section{Model}\label{sec:model}
+%=====================================================================
+
+Natural units $\hbar=c=1$ are used throughout: setting the reduced Planck constant and the speed of light to one lets lengths and times share a unit (km), and energies and fields are then measured in $\kmi$. A speed is thus a fraction of the speed of light. The metric is $\eta_{\mu\nu}=\mathrm{diag}(1,-1,-1,-1)$, the standard bookkeeping of special relativity that combines time and space into one four-vector. Dots denote derivatives with respect to coordinate time $t=x^0$.
+
+\subsection{The internal algebra}
+The internal state of an agent is rotated by the matrices of $\mathfrak{su}(N)$, the Lie algebra of $\mathrm{SU}(N)$. Any such rotation is a combination of a fixed set of basic matrices, the generators. Let $\{T_a\}_{a=1}^{N^2-1}$ be the generalized Gell-Mann generators of $\mathfrak{su}(N)$ (for $N=3$ there are eight, the same matrices that describe quark color), normalized as
+\begin{equation}
+\tr(T_aT_b)=\tfrac12\delta_{ab},\qquad [T_a,T_b]=i f^{abc}T_c,
+\end{equation}
+with totally antisymmetric structure constants $f^{abc}=-2i\tr([T_a,T_b]T_c)$. The first relation says the generators are mutually orthogonal, like perpendicular axes. The second says that applying two of them in different orders gives different results, by an amount recorded in $f^{abc}$; this non-commutativity is what ``non-Abelian'' means. The Hilbert--Schmidt orthonormal basis $\{\mathbbm{1}/\sqrt N,\sqrt2\,T_a\}$, that is, the identity matrix $\mathbbm{1}$ (ones on the diagonal, zeros elsewhere: multiplying by it changes nothing) together with the rescaled generators, spans every $N\times N$ matrix. It gives the standard completeness (Fierz) relation
+\begin{equation}\label{eq:completeness}
+\sum_a (T_a)_{ij}(T_a)_{kl}=\tfrac12\Big(\delta_{il}\delta_{jk}-\tfrac1N\delta_{ij}\delta_{kl}\Big).
+\end{equation}
+
+\subsection{One agent}
+A single agent carries a worldline $x^\mu(t)$ (its position in space-time), a four-velocity $u^\mu$ with $u_\mu u^\mu=1$ (its relativistic velocity, whose length is fixed), and an internal state $\ket\psi\in\mathbbm{C}^N$. Two averages of the internal state drive its motion. Its charge is $I^a=\bra\psi T_a\ket\psi$, the expected value of each generator, and its electron-flavor weight is $q=\bra\psi P_e\ket\psi$, the probability of finding it in the electron flavor ($P_e$ is the projector onto that flavor). The equations of motion are
+\begin{align}
+\dot x^\mu &= u^\mu/u^0,\label{eq:xdot}\\
+\dot u^\mu &= \frac{1}{M(x)\,u^0}\Big[g\,I^aF^{a\,\mu\nu}u_\nu+\big(\eta^{\mu\nu}-u^\mu u^\nu\big)\partial_\nu\big(\kappa\,q\,V(x)\big)\Big],\label{eq:udot}\\
+i\,\partial_t\ket\psi &= \Big[H_{\rm fl}(x)+g\,A^a_\mu(x)\,\dot x^\mu\,T_a\Big]\ket\psi .\label{eq:psidot}
+\end{align}
+\Cref{eq:xdot} says the agent moves with its velocity. \Cref{eq:udot} is Newton's second law in relativistic form: the acceleration is a force divided by an effective mass $M(x)$. \Cref{eq:psidot} is the Schr\"odinger equation for the internal state, which is rotated both by the flavor Hamiltonian $H_{\rm fl}$ and by the background potential $A^a_\mu$ along the agent's path. The fields therefore act in both directions: they push the agent according to its charge, and they rotate the charge as the agent moves.
+
+The sign in \cref{eq:psidot} corresponds to the covariant derivative $D_\mu=\partial_\mu+igA_\mu$. Its curvature $F_{\mu\nu}=[D_\mu,D_\nu]/(ig)$, the field strength, has components
+\begin{equation}\label{eq:F}
+F^a_{\mu\nu}=\partial_\mu A^a_\nu-\partial_\nu A^a_\mu-g f^{abc}A^b_\mu A^c_\nu .
+\end{equation}
+The field strength plays the role that the electric and magnetic fields play in electromagnetism; the last term, absent there, appears because the generators do not commute. With this sign a pure-gauge potential, one that only relabels the internal state without physical effect, has $F=0$ and transports $\ket\psi$ trivially around closed loops; both properties are tested in the code. The first bracket in \cref{eq:udot} is the Wong force \citep{Wong1970}, the non-Abelian analogue of the Lorentz force on an electric charge. The second models refraction: the effective mass $M(x)=m+\kappa\,q\,V(x)$ grows with the charged-current potential $V=\sqrt2G_FN_e$ \citep{Wolfenstein1978,Mikheyev1985}, the energy shift an electron neutrino feels in matter with electron density $N_e$ ($G_F$ is the Fermi constant). The projector form is a modeling choice that keeps the force orthogonal to $u$. It is not derived from an action when $q$ varies in time. The flavor Hamiltonian is
+\begin{equation}
+H_{\rm fl}(x)=\frac{1}{2E_\nu}U\,\mathrm{diag}(0,\Delta m^2_{21},\Delta m^2_{31})\,U^\dagger+V(x)\,P_e,
+\end{equation}
+with mixing matrix $U$ and mass splittings $\Delta m^2_{21}$, $\Delta m^2_{31}$ from a global fit \citep{Esteban2020}. The first term makes the flavors oscillate into one another; the second is the matter effect.
+
+\begin{remark}[Mass shell]
+Both forces are orthogonal to $u$: $F^{a\,\mu\nu}u_\mu u_\nu=0$ by antisymmetry, and $u_\mu(\eta^{\mu\nu}-u^\mu u^\nu)=0$ on shell. \Cref{eq:udot} therefore conserves $u_\mu u^\mu=1$. In other words, the forces bend and speed up the agent without violating special relativity; the ``mass shell'' is the condition $u_\mu u^\mu=1$.
+\end{remark}
+
+\begin{remark}[Model parameters]\label{rem:params}
+$E_\nu$ enters only $H_{\rm fl}$: it sets the energy scale of the internal state, not the agent's kinetic energy. The kinematic mass $m=5\times10^{-2}\kmi\approx10^{-11}$\,eV is a free parameter, far below the neutrino mass scale set by $\sqrt{\Delta m^2_{31}}\approx0.05$\,eV, and the gauge fields are fictitious. All experiments use uniform matter. The MSW (Mikheyev--Smirnov--Wolfenstein) resonance of the internal Hamiltonian, a strong flavor conversion that occurs where the matter density changes, is therefore not exercised, and the refractive force, which needs a density gradient, vanishes.
+\end{remark}
+
+\subsection{The swarm and its entangling interaction}
+For $R$ agents the internal state is no longer a list of $R$ separate vectors but one vector $\ket\Psi\in\mathcal{H}=(\mathbbm{C}^N)^{\otimes R}$, the joint state, with $N^R$ complex amplitudes (one per combination of flavors). It evolves under
+\begin{equation}\label{eq:Hswarm}
+H(t)=\sum_{r=1}^R H_r\big(x_r,\dot x_r\big)\otimes\mathbbm{1}_{\bar r}+\sum_{r<s}J_{rs}(t)\sum_a T_a^{(r)}T_a^{(s)},
+\end{equation}
+where $H_r$ is the single-agent operator of \cref{eq:psidot} acting on factor $r$ (and $\mathbbm{1}_{\bar r}$ the identity on all other agents), and
+\begin{equation}\label{eq:weights}
+J_{rs}=e^{-|\bm x_r-\bm x_s|/\ell}\Big[\theta(t)\,\mu_{\rm ent}+\mu_{\nu\nu}\big(1-\hat{\bm v}_r\cdot\hat{\bm v}_s\big)\Big].
+\end{equation}
+The first sum lets each agent evolve on its own. The second couples every pair $(r,s)$ with a strength $J_{rs}$ that decays over the range $\ell$. This pair coupling is what creates entanglement. Both of its channels are model choices. The $\mu_{\nu\nu}$ term borrows the angular factor of neutrino--neutrino forward scattering \citep{Pantaleone1992,Pehlivan2011}, which is strongest for agents moving in different directions, but it is attached to localized agents through an invented range $\ell$. It is thus forward-scattering-inspired, not the momentum-mode Hamiltonian of a neutrino gas. The $\mu_{\rm ent}$ term is an engineered channel through which the agents create entanglement on purpose; the throttle $\theta(t)\in[0,1]$ is set by the governor of \cref{sec:governor}.
+
+\begin{lemma}[The exchange term is a swap]\label{lem:swap}
+On $\mathbbm{C}^N\otimes\mathbbm{C}^N$, $\sum_a T_a\otimes T_a=\tfrac12\,\mathrm{SWAP}-\tfrac{1}{2N}\mathbbm{1}$.
+\end{lemma}
+\begin{proof}
+The matrix element of the left side between $\ket{ik}$ and $\ket{jl}$ is $\sum_a(T_a)_{ij}(T_a)_{kl}$. By \cref{eq:completeness} it equals $\tfrac12\delta_{il}\delta_{jk}-\tfrac1{2N}\delta_{ij}\delta_{kl}$, which are the elements of $\tfrac12\mathrm{SWAP}$ and $-\tfrac1{2N}\mathbbm{1}$.\end{proof}
+
+The identity part of each pair term contributes only a global phase, an overall factor with no observable effect. The dynamics is therefore generated by $\sum_r H_r+\tfrac12\sum_{r<s}J_{rs}\,\mathrm{SWAP}_{rs}$.
+\begin{plain}
+The interaction simply tries to exchange the flavors of two agents. Two agents in different flavor states, say one ``electron'' and one ``muon'', evolve into a superposition of ``as they were'' and ``swapped''. Neither agent then has a definite state of its own: they are entangled, and the reduced state of each becomes mixed.
+\end{plain}
+
+\subsection{Reduced states, forces and actuation efficiency}
+Once agents are entangled, agent $r$ can only be described by its reduced density matrix $\rho_r=\tr_{\bar r}\ket\Psi\bra\Psi$, obtained from the joint state by a partial trace, that is, by averaging over everything the other agents might be doing. In \cref{eq:udot} the charge and flavor weight become
+\begin{equation}\label{eq:reduced}
+I_r^a=\tr(\rho_rT_a),\qquad q_r=\tr(\rho_rP_e),
+\end{equation}
+and in \cref{eq:psidot} each $H_r$ is built from agent $r$'s own position and velocity. This is a mean-field (Ehrenfest) coupling \citep{Ehrenfest1927}: each agent moves as if pushed by the average of its quantum charge. \Cref{sec:validity} examines when this is justified.
+
+\begin{proposition}[Actuation efficiency is purity]\label{prop:purity}
+Define $\epsilon_r=|\bm I_r|/|\bm I|_{\rm pure}$ with $|\bm I|^2_{\rm pure}=(N-1)/2N$. Then
+\begin{equation}\label{eq:purity}
+\epsilon_r^2=\frac{N\tr\rho_r^2-1}{N-1}=1-\frac{N}{N-1}\,S_L(\rho_r),\qquad S_L=1-\tr\rho_r^2 .
+\end{equation}
+In particular $\epsilon_r=1$ if and only if $\ket\Psi$ is a product between agent $r$ and the rest, and $\epsilon_r=0$ if and only if $\rho_r=\mathbbm{1}/N$.
+\end{proposition}
+\begin{proof}
+Expand $\rho_r$ in the basis $\{\mathbbm{1}/\sqrt N,\sqrt2T_a\}$. Since $\tr\rho_r=1$ and $\tr(\rho_r\sqrt2T_a)=\sqrt2I^a_r$, one gets $\rho_r=\mathbbm{1}/N+2\sum_aI^a_rT_a$. Squaring and tracing with the normalization of the $T_a$ gives $\tr\rho_r^2=1/N+2|\bm I_r|^2$. A pure state has $\tr\rho^2=1$, so $|\bm I|^2_{\rm pure}=(N-1)/2N$; dividing yields \cref{eq:purity}. The characterizations hold because $\tr\rho_r^2=1$ exactly when $\rho_r$ is pure (Schmidt rank one), and $\tr\rho_r^2=1/N$ exactly for the maximally mixed state.
+\end{proof}
+Here $\tr\rho_r^2$ is the purity and $S_L$ the linear entropy, a simple measure of how entangled agent $r$ is with the rest.
+\begin{plain}
+The charge vector $\bm I_r$ is the ``handle'' by which fields grab an agent. An unentangled agent has a handle of full length ($\epsilon_r=1$). Entanglement shortens it, by an amount fixed exactly by the purity, and a maximally entangled agent has no handle at all ($\epsilon_r=0$): on average, no field can push it.
+\end{plain}
+
+\begin{corollary}\label{cor:eps}
+Let a steering field of fixed strength be aligned with the charge of the agent it acts on. Every pure state has a charge of the same length $|\bm I|_{\rm pure}$, so any unentangled agent (in a pure state, as in the model's pure joint state) receives the same force, and agent $r$ receives $\epsilon_r$ times that force. The same holds for every force linear in $\bm I_r$ once its field is aligned in the same way. The only correction comes from the dependence of $M$ on $q_r$, which is of relative size $\kappa q_rV/m$ (about $1\%$ here).
+\end{corollary}
+This is why $\epsilon_r$ is called the actuation efficiency: it is the fraction of a commanded push, aligned with the charge, that the agent actually receives. For $N\ge3$ the comparison must be made in this way, not with a pure agent whose charge points along $\hat{\bm I}_r$: such an agent usually does not exist, because for $N\ge3$ the pure states fill only part of the sphere of radius $|\bm I|_{\rm pure}$ (\cref{sec:hs}). When the field direction is fixed instead, the efficiency becomes a function of direction; \cref{sec:hs} treats this and the other vector and tensor aspects of the reduced state.
+
+\subsection{The Hilbert--Schmidt picture}\label{sec:hs}
+\Cref{prop:purity} compresses the reduced state of an agent into one number. The reduced state is, however, a point in a vector space, and both the forces and the entanglement live in that space and in its tensor products. This subsection states the model in that language. The aim is twofold: to show that nothing in \cref{prop:purity} depends on the choice of generators, the number of levels or the grouping of agents, and to replace the scalar statement ``purity is below one'' by certificates that prove entanglement even when the joint state is not pure.
+
+\paragraph{The operator space.} The $N\times N$ matrices form a vector space with the Hilbert--Schmidt inner product $\langle A,B\rangle=\tr(A^\dagger B)$. Its Hermitian, traceless part, the Lie algebra $\mathfrak{su}(N)$, is a real vector space of dimension $N^2-1$. Any set $\{G_k\}_{k=1}^{N^2-1}$ of traceless Hermitian matrices with $\tr(G_jG_k)=\tfrac12\delta_{jk}$ is an orthonormal basis of it (up to the factor $\tfrac12$ kept from the $T_a$). The Gell-Mann generators $T_a$ are one such basis; any orthogonal rotation $G_k=\sum_aO_{ka}T_a$, $O\in\mathrm{O}(N^2-1)$, is another, and so is the Hermitian basis built from the clock and shift matrices of the Weyl--Heisenberg group \citep{Bertlmann2008}. Every density matrix is
+\begin{equation}\label{eq:blochG}
+\rho=\frac{\mathbbm{1}}{N}+2\sum_kI^kG_k,\qquad I^k=\tr(\rho\,G_k),
+\end{equation}
+so a reduced state is the vector $\bm I\in\mathbb{R}^{N^2-1}$, its \emph{coherence vector} or generalized Bloch vector \citep{Bertlmann2008}. In the basis $T_a$ it is exactly the charge of \cref{eq:reduced}. A change of basis rotates it, $\bm I\mapsto O\bm I$, and leaves its length unchanged.
+
+\begin{proposition}[The efficiency is basis-free and holds for any subsystem]\label{prop:hsfree}
+Let $A$ be any agent or any group of agents, with a reduced state $\rho_A$ on a space of dimension $D$ (for a group of $k$ agents with $N$ levels each, $D=N^k$; agents with different $N_r$ are allowed). In any orthonormal basis of $\mathfrak{su}(D)$,
+\begin{equation}\label{eq:hsfree}
+\tr\rho_A^2=\frac1D+2|\bm I_A|^2,\qquad \epsilon_A^2=\frac{|\bm I_A|^2}{|\bm I|^2_{\rm pure}}=\frac{D\tr\rho_A^2-1}{D-1},\qquad |\bm I|^2_{\rm pure}=\frac{D-1}{2D}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Insert \cref{eq:blochG} into $\tr\rho_A^2$; the cross terms vanish because the $G_k$ are traceless, and $\tr(G_jG_k)=\tfrac12\delta_{jk}$ gives $\tr\rho_A^2=1/D+2|\bm I_A|^2$. A pure state has $\tr\rho^2=1$. An orthogonal change of basis preserves $|\bm I_A|$, and nothing in the argument uses a particular $D$.
+\end{proof}
+\begin{plain}
+The efficiency is the length of an arrow, and the length of an arrow does not depend on which axes are used to write it down. So the result does not depend on the Gell-Mann matrices: any complete set of generators gives the same efficiency. The same formula also works for an agent with any number of levels, and for a whole group of agents treated as one system.
+\end{plain}
+
+\paragraph{Efficiency is a function of direction.} A steering field acts through a generator direction: the field $\bm B$ (a vector in the same space) delivers a force proportional to $\langle\bm B,\bm I_r\rangle=\tr(\rho_r\,\bm B\cdot\bm G)$. For a fixed direction $\hat{\bm B}$ the largest value any state can give is the largest eigenvalue of $\hat{\bm B}\cdot\bm G$, the support function
+\begin{equation}
+h(\hat{\bm B})=\lambda_{\max}\big(\hat{\bm B}\cdot\bm G\big),\qquad \frac{1}{\sqrt{2N(N-1)}}\le h(\hat{\bm B})\le|\bm I|_{\rm pure}=\sqrt{\frac{N-1}{2N}},
+\end{equation}
+and a pure state (an eigenvector of $\hat{\bm B}\cdot\bm G$) always reaches it. The directional efficiency of agent $r$ along $\hat{\bm B}$ is
+\begin{equation}\label{eq:eta}
+\eta_r(\hat{\bm B})=\frac{\langle\hat{\bm B},\bm I_r\rangle}{h(\hat{\bm B})},
+\end{equation}
+the force received relative to the best unentangled agent \emph{with the field held in that direction}.
+
+\begin{proposition}[Scalar and directional efficiency]\label{prop:eta}
+Along the agent's own charge, $\epsilon_r\le\eta_r(\hat{\bm I}_r)\le1$. (For $\bm I_r\ne0$.) The left equality holds if and only if $\hat{\bm I}_r\cdot\bm G$ is a positive multiple of $P-\mathbbm{1}/N$ for a rank-one projector $P$, that is, if $\hat{\bm I}_r$ points toward a pure state; for $N=2$ every direction does, and $\eta_r=\epsilon_r$. For $N\ge3$ the ratio $\eta_r/\epsilon_r$ can reach $N-1$.
+\end{proposition}
+\begin{proof}
+$\eta_r\le1$ because $\langle\hat{\bm I}_r,\bm I_r\rangle=\tr(\rho_r\,\hat{\bm I}_r\cdot\bm G)\le\lambda_{\max}$. For the left inequality, $\epsilon_r=|\bm I_r|/|\bm I|_{\rm pure}$ and $\eta_r=|\bm I_r|/h(\hat{\bm I}_r)$, so it suffices that $h\le|\bm I|_{\rm pure}$. A traceless Hermitian $A$ with $\tr A^2=\tfrac12$ has its largest eigenvalue $a$ maximal when the other $N-1$ eigenvalues are equal, $-a/(N-1)$; then $a^2N/(N-1)=\tfrac12$, which gives $|\bm I|_{\rm pure}$ and the spectrum of $P-\mathbbm{1}/N$ up to scale. For the smallest possible $a$: all eigenvalues $\lambda_i\le a$ and $\sum_i\lambda_i=0$ imply $\sum_i\lambda_i^2\le N(N-1)a^2$, with equality for $N-1$ eigenvalues equal to $a$ and one equal to $-(N-1)a$; hence $a\ge1/\sqrt{2N(N-1)}$, attained by $\rho_r=(\mathbbm{1}-P)/(N-1)$, and the ratio $|\bm I|_{\rm pure}/a=N-1$.
+\end{proof}
+\begin{plain}
+For a two-level agent the set of possible states is a ball, and entanglement only shortens the arrow. For three or more levels the set is not a ball: an entangled agent's arrow can point where no unentangled agent's arrow could. Two different questions then have two different answers. Compared with an unentangled agent that is steered in its own best direction, agent $r$ receives the fraction $\epsilon_r$. Compared with an unentangled agent steered in the same direction, it receives $\eta_r$, which can be up to twice as large for $N=3$. The controller of \cref{sec:governor} turns the field toward each agent's own charge, so $\epsilon_r$ is the relevant number for it.
+\end{plain}
+
+\paragraph{The exchange term in any basis, and general couplings.} \Cref{lem:swap} is the completeness relation of the operator space, so it holds in every orthonormal basis: $\sum_kG_k\otimes G_k=\tfrac12\mathrm{SWAP}-\tfrac1{2N}\mathbbm{1}$, because a basis change acts on both factors by the same orthogonal $O$ and $O^\top O=\mathbbm{1}$. The isotropic exchange of \cref{eq:Hswarm} is the special case $\mathcal{K}=\mathbbm{1}$ of a general bilinear coupling $\sum_{jk}\mathcal{K}_{jk}G_j\otimes G_k$ with a coupling matrix $\mathcal{K}$ in the operator space; anisotropic couplings ($\mathcal{K}\ne\mathbbm{1}$) are no longer a swap, but \cref{prop:hsfree,prop:eta} and the certificates below do not depend on the Hamiltonian at all.
+
+\paragraph{Two-agent correlations as a tensor.} The reduced state of a pair $(r,s)$ is
+\begin{equation}\label{eq:pairstate}
+\rho_{rs}=\frac{\mathbbm{1}}{N^2}+\frac2N\sum_kI_r^k\,G_k\otimes\mathbbm{1}+\frac2N\sum_kI_s^k\,\mathbbm{1}\otimes G_k+4\sum_{jk}\mathcal{T}_{rs}^{jk}\,G_j\otimes G_k,\qquad \mathcal{T}_{rs}^{jk}=\tr\big(\rho_{rs}\,G_j\otimes G_k\big),
+\end{equation}
+so the pair is described by the two coherence vectors and the $(N^2-1)\times(N^2-1)$ correlation tensor $\mathcal{T}_{rs}$. Its connected part $\mathcal{T}_{rs}-\bm I_r\bm I_s^\top$ vanishes exactly for a product state.
+
+\begin{proposition}[Certificates of entanglement]\label{prop:certify}
+Let $\rho$ be the joint state of the swarm, pure or mixed.
+\begin{enumerate}
+\item[(A)] \emph{Agent versus the rest.} If
+\begin{equation}\label{eq:certA}
+\epsilon_r^2<\frac{N\tr\rho^2-1}{N-1},
+\end{equation}
+then agent $r$ is entangled with the rest of the swarm. For a pure joint state the right side is $1$, and $\epsilon_r<1$ is then necessary and sufficient; moreover $\epsilon_r^2=1-\tfrac{N}{2(N-1)}\,C_r^2$, where $C_r=\sqrt{2(1-\tr\rho_r^2)}$ is the I-concurrence of agent $r$ with the rest \citep{Rungta2001}, an entanglement monotone \citep{Vidal2000}.
+\item[(B)] \emph{Pairs, correlation tensor.} If $\|\mathcal{T}_{rs}\|_1>\frac{N-1}{2N}$ (the sum of its singular values), agents $r$ and $s$ are entangled.
+\item[(C)] \emph{Pairs, exchange witness.} If $\tr\mathcal{T}_{rs}<-\frac1{2N}$, agents $r$ and $s$ are entangled.
+\end{enumerate}
+All three quantities are invariant under a change of the generator basis.
+\end{proposition}
+\begin{proof}
+(A) A state separable across $r|\bar r$ is majorized by its marginal \citep{Nielsen2001}, so its purity, a Schur-convex function of the spectrum, satisfies $\tr\rho^2\le\tr\rho_r^2$. By \cref{eq:hsfree} this is $\epsilon_r^2\ge(N\tr\rho^2-1)/(N-1)$; violating it rules out separability. For a pure joint state, $\tr\rho_r^2<1$ holds exactly when the Schmidt rank exceeds one, and the stated relation follows from $S_L=C_r^2/2$ and \cref{eq:purity}.
+(B) For a product of pure states $\mathcal{T}_{rs}=\bm I_r\bm I_s^\top$ with $|\bm I_r|=|\bm I_s|=|\bm I|_{\rm pure}$, so $\|\mathcal{T}_{rs}\|_1=|\bm I|_{\rm pure}^2=(N-1)/2N$. A separable state is a convex combination of such products, and the trace norm is convex; the bound follows, as in the correlation-matrix criterion of de Vicente \citep{deVicente2007}.
+(C) By \cref{lem:swap} in the basis $G_k$, $\langle\mathrm{SWAP}\rangle=2\tr\mathcal{T}_{rs}+1/N$. For a product $\sigma\otimes\tau$, $\langle\mathrm{SWAP}\rangle=\tr(\sigma\tau)\ge0$, and by linearity this holds for every separable state; a negative value is impossible without entanglement.
+Invariance: $|\bm I|$ is unchanged by $O$; $\mathcal{T}_{rs}\mapsto O\mathcal{T}_{rs}O^\top$ leaves its singular values and its trace unchanged.
+\end{proof}
+\begin{plain}
+\Cref{prop:purity} shows that the efficiency falls when an agent's state becomes mixed, but a state can also become mixed through ordinary noise, with no entanglement at all. The three certificates close that gap. (A) compares the agent's disorder with the disorder of the whole swarm: an unentangled swarm can never be more ordered as a whole than one of its parts, so if it is, the agent must be entangled. (B) and (C) look at the correlations between two agents, written as a matrix in the same operator space; correlations stronger than any unentangled pair can produce prove entanglement. (C) is the expectation value of the very exchange term that creates the entanglement.
+\end{plain}
+\begin{remark}
+(B) and (C) test pairs, and many-agent entanglement can be invisible in every pair: the same amount of entanglement shared among more agents leaves less in each pair (monogamy). (A) has no such limitation but needs the global purity, which a real device would have to estimate. A pair that passes neither (B) nor (C) may still be entangled. The positive-partial-transpose (PPT) test \citep{Peres1996}, which is also independent of the generator basis, is strictly stronger than (C), since the partial transpose of SWAP is $N$ times a projector onto a maximally entangled state; it is not stronger than (B) in general, because (B) detects some entangled states with a positive partial transpose \citep{deVicente2007}. It serves below as a reference.
+\end{remark}
+
+
+%=====================================================================
+\section{Control}\label{sec:control}
+%=====================================================================
+
+\Cref{fig:arch} summarizes the architecture. It separates two difficulties. Chaos is confined to the upper, guidance layer, which decides where each agent should be. Entanglement enters only in the lower layer, where commands become motion.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=9mm, font=\small, inner sep=4pt},
+  acc/.style={box, draw=blue!60!black, fill=blue!8, line width=0.9pt},
+  layer/.style={draw=black!35, fill=black!4, rounded corners=4pt, inner sep=7pt},
+  arr/.style={-{Stealth[length=2.2mm]}, black!60},
+  lab/.style={font=\scriptsize, text=black!65}]
+\node[box] (ref) {global trajectory $s_{\rm ref}(t)$ (Lorenz)};
+\node[box, below left=9mm and -6mm of ref, text width=4.2cm] (anc) {\textbf{anchor oscillators}\\ \scriptsize pinned; $m_r=\kappa_c\deg_r+\kappa_p$};
+\node[box, below right=9mm and -6mm of ref, text width=4.2cm] (fol) {\textbf{follower oscillators}\\ \scriptsize $m_r=\kappa_c\deg_r$};
+\begin{scope}[on background layer]\node[layer, fit=(anc)(fol), label={[lab]north east:guidance layer (chaotic)}] (gl) {};\end{scope}
+\node[acc, below=8mm of gl, text width=8.8cm] (trk) {\textbf{tracking controller}\\ \scriptsize feed-forward $a^*_r$ + PD + distance rigidity + velocity consensus; gain $1/\max(\epsilon_r,\epsilon_f)$};
+\node[box, below left=9mm and -22mm of trk, text width=4.2cm] (psi) {\textbf{joint state} $\ket\Psi\in(\mathbbm{C}^N)^{\otimes R}$\\ \scriptsize local $H_r$ + swap entangler};
+\node[box, below right=9mm and -22mm of trk, text width=4.2cm] (rob) {\textbf{agent $r$}\\ \scriptsize moves by $\rho_r$: charge $\bm I_r$, efficiency $\epsilon_r$};
+\begin{scope}[on background layer]\node[layer, fit=(psi)(rob), label={[lab]south east:entangled agents}] (el) {};\end{scope}
+\draw[arr] (ref.west) -| node[lab, pos=0.75, left] {pin $\kappa_p$} (anc.north);
+\draw[arr, <->] (anc) -- node[lab, above] {ring $\kappa_c$} (fol);
+\draw[arr] (gl.south) -- node[lab, right] {slots $p^*_r,v^*_r,a^*_r$} (trk.north);
+\draw[arr] (psi) -- node[lab, above] {partial trace} (rob);
+\draw[arr] ($(trk.south east)+(-1.4,0)$) -- node[lab, right] {field, $|a|\le a_{\max}$} ($(rob.north)+(0.6,0)$);
+\draw[arr] (rob.east) -- ++(0.5,0) |- node[lab, pos=0.25, right] {$\epsilon_r$} (trk.east);
+\draw[arr] (trk.west) -- ++(-3.0,0) |- node[lab, pos=0.25, left] {throttle $\theta$} (psi.west);
+\end{tikzpicture}}
+\caption{Two-layer control architecture. The guidance oscillators carry the chaos; the tracking loop is linear and time-invariant; entanglement acts through each agent's reduced state.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{The chaotic global trajectory}
+The reference, the global trajectory the swarm must follow, is the Lorenz flow \citep{Lorenz1963}, a classic three-variable chaotic system first derived as a toy model of atmospheric convection:
+\begin{equation}
+f(s)=\big(\sigma(s_2-s_1),\;s_1(\varrho-s_3)-s_2,\;s_1s_2-\beta s_3\big),\qquad \sigma=10,\ \varrho=28,\ \beta=8/3,
+\end{equation}
+so that $\dot s=f(s)$. Its trajectories never repeat and settle onto a butterfly-shaped set, the Lorenz attractor. The Jacobian $J=\partial f/\partial s$ is the matrix that says how a small displacement of $s$ grows or shrinks at each instant. The reference is started on the attractor after a burn-in, an initial stretch that is discarded so that transients are gone. It is mapped to space as $p_{\rm ref}(t)=L\,[s(t/T)+\bm c_0]$ with $L=8\km$ per Lorenz unit of length and $\bm c_0=(0,0,-27)$, which centers the attractor. The time scale $T$, the coordinate time per Lorenz unit of time, is chosen so that the reference never exceeds a speed $v_{\max}$:
+\begin{equation}
+|\dot p_{\rm ref}|=\frac{L}{T}|f(s)|\le v_{\max}\iff T=\frac{L\max_t|f(s(t))|}{v_{\max}}.
+\end{equation}
+For $v_{\max}=0.55$ (in units of the speed of light) this gives $T=\NTimeScale\km$ of coordinate time per Lorenz unit, and six Lorenz units last $\NDuration\km$. Only the reference is bounded by $v_{\max}$; the agents peak at $\NAgentPeakSpeed$. Lyapunov exponents per km are those per Lorenz time divided by $T$.
+
+\subsection{Guidance network}
+Each agent does not follow the reference directly. Instead it integrates its own guidance oscillator $s_r\in\mathbbm{R}^3$, a private copy of the Lorenz system, nudged toward its neighbors and, for some agents, toward the reference:
+\begin{equation}\label{eq:guidance}
+\dot s_r=\frac1Tf(s_r)+\kappa_c\sum_sA_{rs}(s_s-s_r)+\kappa_pP_r\,(s_{\rm ref}-s_r).
+\end{equation}
+The first term is the chaotic flow itself. The second, with ring gain $\kappa_c$, pulls $s_r$ toward its neighbors; $A$ is the adjacency matrix of a ring ($A_{rs}=1$ when $r$ and $s$ are neighbors on the ring, $0$ otherwise). The third, with pinning gain $\kappa_p$, pulls $s_r$ toward the reference, but only for the anchor agents that observe the global trajectory ($P_r=1$ for agents $1$ and $\lfloor R/2\rfloor+1$, and $P_r=0$ for the others, the followers). Agent $r$'s slot, its target position, velocity and acceleration, is
+\begin{equation}
+p^*_r=L(s_r+\bm c_0)+\delta_r,\qquad v^*_r=L\dot s_r,\qquad a^*_r=L\ddot s_r .
+\end{equation}
+Differentiating \cref{eq:guidance} gives $\ddot s_r=\tfrac1TJ(s_r)\dot s_r+\kappa_c\sum_sA_{rs}(\dot s_s-\dot s_r)+\kappa_pP_r(\dot s_{\rm ref}-\dot s_r)$. The offsets $\delta_r$ place the agents on a Fibonacci sphere of radius $40\km$, an almost uniform spread of points on a sphere, so the design distances $d^*_{rs}=|\delta_r-\delta_s|$ form a rigid framework.
+\begin{plain}
+Two agents sit at their design distance exactly when their oscillators agree, $s_r=s_s$. Holding the formation therefore amounts to keeping a set of chaotic oscillators in step: synchronizing chaos.
+\end{plain}
+
+\subsection{Tracking law and its relativistic realization}
+The tracking loop steers each agent onto its slot. With tracking error $e_r=p_r-p^*_r$ (how far the agent is from its slot) and velocity $v_r=\dot{\bm x}_r$, the commanded coordinate acceleration is
+\begin{equation}\label{eq:command}
+a^{\rm cmd}_r=a^*_r-\Omega^2e_r-2\zeta\Omega\,\dot e_r+k_f\sum_{s\ne r}\big(|p_r-p_s|-d^*_{rs}\big)\hat n_{rs}+k_c\sum_{s\ne r}(v_s-v_r),
+\end{equation}
+with $\hat n_{rs}=(p_s-p_r)/|p_s-p_r|$ the unit vector from agent $r$ to agent $s$. Each term has a simple job:
+\begin{itemize}
+\item $a^*_r$, the feed-forward, supplies in advance the acceleration the slot itself has, so the loop need not wait for an error to appear;
+\item $-\Omega^2e_r-2\zeta\Omega\,\dot e_r$ is a PD (proportional--derivative) correction, a spring of stiffness $\Omega^2$ toward the slot with damping set by $\zeta$; $\Omega$ is the tracking bandwidth, roughly the inverse of the loop's response time;
+\item the $k_f$ term, distance rigidity, acts like a set of springs between pairs of agents that restores each design distance $d^*_{rs}$;
+\item the $k_c$ term, velocity consensus, pulls each agent's velocity toward the others', damping relative motion.
+\end{itemize}
+A coordinate acceleration $a$ must be translated into a change of four-velocity. It is produced by
+\begin{equation}\label{eq:relmap}
+\dot{\bm u}=\gamma\,a+\gamma^3(\bm v\cdot a)\,\bm v,\qquad \dot u^0=\frac{\bm u\cdot\dot{\bm u}}{u^0}.
+\end{equation}
+This follows from $\bm u=\gamma\bm v$ and $\dot\gamma=\gamma^3\bm v\cdot a$, where $\gamma=1/\sqrt{1-|\bm v|^2}$ is the Lorentz factor, and it preserves the mass shell. Its inverse is $a=(\dot{\bm u}-(\bm v\cdot\dot{\bm u})\bm v)/\gamma$, since $\bm v\cdot\dot{\bm u}=\gamma^3(\bm v\cdot a)$.
+
+\subsection{Actuation through the charge and the entanglement governor}\label{sec:governor}
+The steering actuator is modeled as an abstract force proportional to the charge. The operator orients a field along $\hat{\bm I}_r$, the direction of agent $r$'s charge, and the resulting acceleration is proportional to $|\bm I_r|$. The field's gauge potential is not added to $H_r$, so steering causes no precession of, or back-action on, $\ket\Psi$. By \cref{cor:eps} the acceleration delivered to agent $r$ is
+\begin{equation}\label{eq:delivered}
+a^{\rm del}_r=\epsilon_r\,\mathrm{sat}_{a_{\max}}\!\big(G_r\,a^{\rm cmd}_r\big),\qquad
+G_r=\begin{cases}1/\max(\epsilon_r,\epsilon_f)&\text{gain scheduling on}\\1&\text{off}\end{cases}
+\end{equation}
+where $\mathrm{sat}$ clips the field-limited acceleration to magnitude $a_{\max}$, the actuator limit. Gain scheduling divides the command by the efficiency so that, after the agent's weakened response multiplies it by $\epsilon_r$, the intended acceleration arrives. The floor $\epsilon_f$ caps this boost: below it the controller cannot compensate fully. Independently, a governor can throttle the engineered entangler:
+\begin{equation}
+\theta(t)=\mathrm{clip}\!\left(\frac{\min_r\epsilon_r-\epsilon_f}{\epsilon_t-\epsilon_f},0,1\right),
+\end{equation}
+with floor $\epsilon_f=0.35$ and target $\epsilon_t=0.6$. The throttle is $1$ (entangler fully on) while every agent's efficiency is above the target, falls linearly as the weakest agent approaches the floor, and is $0$ (entangler off) at the floor.
+
+Four controllers are compared. The \emph{aware} controller uses both mechanisms. The \emph{naive} controller, the law one would design for a single pure agent, uses neither. Two ablations use one each: \emph{gain scheduling only} and \emph{governor only}. The aware controller reads the exact reduced state, which gives it $\epsilon_r$ and the direction $\hat{\bm I}_r$. This is an oracle, an idealized source of information that a real device would have to estimate; \cref{sec:validity} discusses it.
+
+%=====================================================================
+\section{Stability analysis}\label{sec:stability}
+%=====================================================================
+
+This section answers two questions: how strong must the guidance coupling be for the oscillators to stay in step, and how quickly does the tracking loop pull each agent back onto its slot. Both answers are expressed through Lyapunov exponents. A Lyapunov exponent $\lambda$ is the average exponential rate at which a small separation between two nearby trajectories grows, $|\delta(t)|\sim|\delta(0)|e^{\lambda t}$. A positive exponent signals chaos (separations grow); a negative one signals stability (separations die out). The largest exponent of the reference is written $\lambda_{\max}$.
+
+\subsection{Guidance layer}
+
+\begin{proposition}[Synchronization condition]\label{prop:sync}
+Let $\xi_r=s_r-s_{\rm ref}$ and $\K=\kappa_cL_A+\kappa_pP$, with $L_A$ the graph Laplacian and $P=\mathrm{diag}(P_r)$. Linearized about the reference, the stacked error $\xi\in\mathbbm{R}^{3R}$ obeys
+\begin{equation}\label{eq:linsync}
+\dot \xi=\Big[\mathbbm{1}_R\otimes\tfrac1TJ\big(s_{\rm ref}(t)\big)-\K\otimes\mathbbm{1}_3\Big]\xi .
+\end{equation}
+Let $\K=Q\,\mathrm{diag}(\mu_k)Q^\top$. The modes $a_k=\sum_rQ_{rk}\xi_r$ evolve independently as
+\begin{equation}\label{eq:modes}
+a_k(t)=e^{-\mu_kt}\,\Phi(t,0)\,a_k(0),
+\end{equation}
+where $\Phi$ is the tangent propagator of the free flow along the reference. The transverse Lyapunov exponents are therefore $\lambda_i-\mu_k$, and all of them are negative if and only if
+\begin{equation}
+\mu_{\min}(\K)>\lambda_{\max}.
+\end{equation}
+\end{proposition}
+Here $\xi_r$ is agent $r$'s synchronization error, the distance of its oscillator from the reference. The graph Laplacian $L_A$ is the matrix with each agent's number of neighbors on the diagonal and $-A_{rs}$ off it; $L_A\xi$ measures how much each agent differs from its neighbors. The coupling matrix $\K$ adds the pinning of the anchors. The tangent propagator $\Phi$ is the matrix that maps a small initial displacement of the free (uncoupled) Lorenz flow to its value at time $t$. The transverse exponents are the exponents of the synchronization errors, directions ``transverse'' to the synchronized motion.
+\begin{proof}
+Subtract $\dot s_{\rm ref}=f(s_{\rm ref})/T$ from \cref{eq:guidance} and expand $f(s_r)-f(s_{\rm ref})=J(s_{\rm ref})\xi_r+O(|\xi_r|^2)$. Since $\sum_sA_{rs}(s_s-s_r)=\sum_sA_{rs}(\xi_s-\xi_r)=-(L_A\xi)_r$ and $s_{\rm ref}-s_r=-\xi_r$, the coupling contributes $-(\K\xi)_r$, which gives \cref{eq:linsync}. $\K$ is symmetric, so $Q$ is orthogonal. In mode coordinates the two terms commute, because the coupling acts as the identity on $\mathbbm{R}^3$, and $\dot a_k=(J/T-\mu_k\mathbbm{1})a_k$. Writing $a_k=e^{-\mu_kt}b_k$ gives $\dot b_k=(J/T)b_k$, hence \cref{eq:modes}. The growth rates of $\Phi$ are the $\lambda_i$, so those of $a_k$ are $\lambda_i-\mu_k$.
+\end{proof}
+\begin{plain}
+Chaos pushes the oscillators apart at rate $\lambda_{\max}$; the coupling pulls them together. The network can be split into independent patterns (modes) of disagreement, each pulled back at its own rate $\mu_k$. The weakest pull is $\mu_{\min}$. Synchronization holds exactly when even the weakest pull beats the chaotic push, that is, when the margin $\mu_{\min}/\lambda_{\max}$ exceeds $1$.
+\end{plain}
+
+\begin{remark}
+$\K$ is positive semidefinite (it never pushes oscillators apart), and positive definite whenever every connected component of the graph contains an anchor. \Cref{prop:sync} is the master stability function \citep{Pecora1998} for identity coupling, $\Lambda(\alpha)=\lambda_{\max}-\alpha$, evaluated at the eigenvalues of $\K$. It concerns the linearization, valid while errors are small. For a time-varying linearization, reading stability off the exponents assumes Lyapunov regularity, a technical condition under which the exponents describe the growth faithfully. For finite runs, $\lambda_{\max}$ is the finite-time exponent of the segment, an average over a finite stretch of the attractor, which varies along the attractor.
+\end{remark}
+
+\begin{proposition}[Conditional exponent of each agent]\label{prop:conditional}
+Let $\lambda(s_r)$ be the largest (finite-time) growth rate of the free-flow tangent propagator along agent $r$'s own path. With its neighbors held on the reference, agent $r$'s error obeys $\dot\xi_r=(J/T-m_r\mathbbm{1})\xi_r$, where $m_r=\K_{rr}=\kappa_c\deg_r+\kappa_pP_r$. Its conditional Lyapunov exponent, and its local exponent over any window, equal those of the free flow minus $m_r$:
+\begin{equation}\label{eq:conditional}
+\lambda_r=\lambda(s_r)-m_r,\qquad\lambda^{\rm loc}_r(t)=\lambda^{\rm loc}(s_r;t)-m_r .
+\end{equation}
+Moreover $\lambda_r\le\lambda_{\max}-\mu_{\min}$ when $s_r$ follows the reference.
+\end{proposition}
+The conditional exponent $\lambda_r$ is agent $r$'s own exponent ``conditional'' on its neighbors behaving perfectly. The local exponent $\lambda^{\rm loc}_r(t)$ is the same rate measured over a short window around time $t$ instead of the whole run. The quantity $m_r$, with $\deg_r$ the number of ring neighbors of agent $r$, is the agent's total pull-back: everything that pulls its oscillator toward its neighbors and the reference.
+\begin{proof}
+Setting $\xi_s=0$ for $s\ne r$ in \cref{eq:linsync}, with $J$ evaluated along $s_r$, leaves $\dot\xi_r=(J/T-\K_{rr})\xi_r$. The substitution used above gives $\xi_r(t)=e^{-m_rt}\Phi_r(t,0)\xi_r(0)$, so every growth rate, averaged or local, is shifted by exactly $-m_r$. By the Rayleigh quotient, $\K_{rr}=\bm\chi_r^\top\K\bm\chi_r\ge\mu_{\min}$, with $\bm\chi_r$ the $r$-th unit vector.
+\end{proof}
+\begin{plain}
+The local stretching rate of the Lorenz flow swings far above its average: in some regions of the attractor nearby paths separate much faster than in others. An agent with a small pull-back $m_r$ can therefore be stable on average ($\lambda_r<0$) and still be locally unstable where the flow stretches fastest. The three-dimensional Lyapunov phase diagrams of \cref{sec:results} color each agent's path by $\lambda^{\rm loc}_r(t)$ to show exactly where.
+\end{plain}
+
+\subsection{Tracking layer}
+
+\begin{proposition}[Tracking exponent]\label{prop:tracking}
+Assume that the guidance layer is synchronized, the feed-forward $a^*_r$ is exact, and no actuator saturates. Assume also that either gain scheduling is on with $\epsilon_r\ge\epsilon_f$, or the swarm is unentangled. Then $a^{\rm del}_r=a^{\rm cmd}_r$. Linearized about the design formation, the stacked tracking error $x=(e_1,\dots,e_R)$ obeys
+\begin{equation}\label{eq:trackerr}
+\ddot x=-K_px-K_d\dot x+d(t),\qquad
+K_p=\Omega^2\mathbbm{1}+k_f\mathcal{L}_n,\qquad K_d=2\zeta\Omega\,\mathbbm{1}+k_c\big(L_{\rm K}\otimes\mathbbm{1}_3\big).
+\end{equation}
+Here $\mathcal{L}_n$ is the rigidity Laplacian, with blocks $(\mathcal{L}_n)_{rs}=-\hat n^*_{rs}\hat n^{*\top}_{rs}$ for $r\ne s$ and $(\mathcal{L}_n)_{rr}=\sum_{s\ne r}\hat n^*_{rs}\hat n^{*\top}_{rs}$. $L_{\rm K}$ is the Laplacian of the complete graph, and $d$ is the physical acceleration. The mechanical conditional exponent is the largest real part of the spectrum of
+\begin{equation}
+\mathcal{A}=\begin{pmatrix}0&\mathbbm{1}\\-K_p&-K_d\end{pmatrix}.
+\end{equation}
+\end{proposition}
+\Cref{eq:trackerr} is a set of masses on springs with dampers: $K_p$ collects the stiffnesses (toward the slot and between agents) and $K_d$ the damping, while $d(t)$ is the disturbance from the background fields, the Wong force. The mechanical conditional exponent, written $\lambda_{\rm mech}$ and called the mechanical exponent from here on, is the rate at which a tracking error dies out.
+\begin{proof}
+With synchronized guidance $p^*_s-p^*_r=\delta_s-\delta_r$, so $p_s-p_r=\delta_s-\delta_r+e_s-e_r$. To first order $|p_s-p_r|-d^*_{rs}=\hat n^{*\top}_{rs}(e_s-e_r)$ and $\hat n_{rs}=\hat n^*_{rs}+O(e)$. The rigidity term is therefore $k_f\sum_s\hat n^*_{rs}\hat n^{*\top}_{rs}(e_s-e_r)=-k_f(\mathcal{L}_nx)_r$. The consensus term is $k_c\sum_s(\dot e_s-\dot e_r)$, because $v^*_s=v^*_r$. Substituting in $\ddot e_r=a^{\rm del}_r+d_r-a^*_r$ with $a^{\rm del}_r=a^{\rm cmd}_r$ gives \cref{eq:trackerr}. The system is linear and time-invariant, so its exponents are the real parts of the eigenvalues of $\mathcal{A}$.
+\end{proof}
+With the default gains the predicted mechanical exponent is $\NMechPred\kmi$. Without rigidity ($k_f=0$) it is $\NMechPredNoRigid\kmi$, so the slowest mode does not involve the rigidity springs. Without consensus ($k_c=0$) it is $\NMechPredNoCons\kmi$: the consensus damping pushes some modes past critical damping, the point beyond which extra damping makes a spring return more slowly, not faster.
+\begin{plain}
+Unlike the guidance layer, the tracking loop contains no chaos. When the delivered acceleration equals the commanded one, the errors obey a fixed linear spring--damper system, and how fast they decay can be read off directly from a matrix.
+\end{plain}
+
+\subsection{How entanglement changes the formation error}
+
+What follows is a scaling argument, an order-of-magnitude reasoning, not a theorem. Let $\hat d_r$ be the physical acceleration that a pure agent with charge along $\hat{\bm I}_r$ would feel, so that $d_r\approx\epsilon_r\hat d_r$ by \cref{cor:eps}. Write $\epsb$ for the mean efficiency over agents and time.
+
+\begin{scaling}[Shielding and its failure]\label{sc:shield}
+\leavevmode
+\begin{enumerate}
+\item[(i)] \emph{Gain scheduling on, $\epsilon_r\ge\epsilon_f$, unsaturated.} The closed loop is \cref{eq:trackerr} with $d=\epsilon\hat d$. Suppose $\epsilon_r$ varies slowly compared with the loop and $\hat d$ has the statistics of the unentangled disturbance. Then $x\approx\epsb\,x^{(0)}$, and the ratio of entangled to unentangled error is about $\epsb$.
+\item[(ii)] \emph{Saturation.} Shielding requires $|a^{\rm cmd}_r|/\max(\epsilon_r,\epsilon_f)\le a_{\max}$. When this fails, the delivered acceleration is capped at $\epsilon_ra_{\max}$ and the feed-forward is no longer delivered.
+\item[(iii)] \emph{Gain scheduling off.} Subtracting $a^*_r$ from $a^{\rm del}_r=\epsilon_ra^{\rm cmd}_r$ gives
+$\ddot x=-\epsilon(K_px+K_d\dot x)-(1-\epsilon)a^*+\epsilon\hat d$. The loop gains shrink by $\epsilon$, and the undelivered feed-forward $(1-\epsilon)a^*$ acts as a disturbance as large as the reference acceleration. Agents with different $\epsilon_r$ are displaced differently, which produces distance errors.
+\end{enumerate}
+\end{scaling}
+\begin{plain}
+Entanglement weakens the agent's response to \emph{every} push acting through its charge, the controller's and the disturbance's alike. A controller that boosts its own command by $1/\epsilon_r$ restores its own push but not the disturbance's, so the disturbance is effectively shielded: case (i). The boost is limited by the actuator, case (ii). A controller that does not boost at all loses part of the very acceleration needed to follow the chaotic path, case (iii), and the formation drifts.
+\end{plain}
+Three caveats apply. First, the assumption on $\hat d$ cannot be checked directly, because $\hat{\bm I}_r$ evolves differently with and without entanglement. Second, in (iii) the differential (distance) modes have stiffness $\Omega^2$ plus a rigidity contribution of order $k_fR\approx3\Omega^2$. The single-agent estimate $(1-\epsilon)|a^*|/(\epsilon\Omega^2)$ therefore bounds the tracking error, not the distance error. Third, shielding exists only because the disturbance acts through the same charge as the actuator; a disturbance that bypassed the charge would not be attenuated.
+
+%=====================================================================
+\section{Measuring Lyapunov exponents}\label{sec:methods}
+%=====================================================================
+
+The predictions of \cref{sec:stability} are tested by measuring exponents directly in the simulations. The basic tool is the twin: a copy of the simulation started a tiny distance away from the original, the baseline. Watching how fast the twin and the baseline separate gives the exponent. Because chaos would soon make the separation large and the measurement meaningless, the separation is shrunk back to its initial size at regular intervals, and the growth over each interval is recorded. This is the method of Benettin et al.~\cite{Benettin1980}.
+
+\paragraph{Reference spectrum.} The full set of exponents (the spectrum) of the reference is computed with the QR method of Benettin et al.~\cite{Benettin1980} on the variational equations, the linearized equations for small displacements. The QR method follows three independent displacements at once and keeps them orthogonal with a QR (orthogonal-times-triangular) matrix decomposition, so that each one yields one exponent. These equations are integrated with RK4 at $\Delta\tau=10^{-3}$ Lorenz units along the same segment the swarm follows. The long-time Lorenz values are $(0.906,0,-14.57)$ per unit time, and their sum must equal $\tr J=-(\sigma+1+\beta)=-13.67$, the rate at which the flow shrinks volumes.
+
+\paragraph{Guidance layer, measured.} For each agent, a nonlinear twin oscillator displaced from $s_r$ by $10^{-7}$ Lorenz units is integrated through the coupled guidance equations. Its neighbors are driven by the baseline \citep{Pecora1990}: at every step the twin replaces $s_r$ in a copy of the baseline network, the copy is advanced one RK4 step, and only the twin's component is kept. The neighbors are thus held exactly on their baseline values, as \cref{prop:conditional} assumes. These are the driven twins. Every $W$ steps, the log-growth of the separation divided by the window length gives $\lambda^{\rm loc}_r$, and the separation is rescaled.
+
+\paragraph{Guidance layer, predicted.} Along each agent's path, a tangent vector of the free flow (no coupling) is advanced with RK4, with $J$ frozen over each step, and renormalized every $W$ steps. Its local growth rate minus $m_r$ is the prediction of \cref{eq:conditional}. Measurement and prediction share the agent's path. Because the neighbors are driven and the coupling is linear, the twin separation obeys $\dot\xi=[f(s_r+\xi)-f(s_r)]/T-m_r\xi$ exactly. The comparison therefore checks the implementation and the linearization at the chosen displacement; it does not test \cref{prop:sync} for the full network. That test is the undriven slowest-mode comparison of E3 (\cref{fig:exponents}b).
+
+\paragraph{Tracking layer.} Mechanical exponents are measured with Benettin twins \citep{Benettin1980,Wolf1985} through the full nonlinear, entangled dynamics. Twin $r$ starts as the baseline with agent $r$'s position displaced by $\delta_0=10^{-4}\km$. Every $W$ steps the separation in agent $r$'s phase space (positions and velocities together), $\sqrt{|\Delta p_r|^2+\Omega^{-2}|\Delta v_r|^2}$, gives a local exponent, and the twin's mechanical deviation is rescaled back to $\delta_0$. The factor $\Omega^{-2}$ converts velocity differences into lengths so that both count comparably.
+
+\begin{lemma}[The internal sector is neutral along a fixed trajectory]\label{lem:neutral}
+For a fixed classical trajectory, the internal propagator $\mathcal{U}(t)$ generated by \cref{eq:Hswarm} is unitary, so $\|\mathcal{U}\Psi_1-\mathcal{U}\Psi_2\|=\|\Psi_1-\Psi_2\|$.
+\end{lemma}
+In words: quantum evolution preserves distances between states, so two slightly different internal states neither converge nor diverge; their exponent is zero (neutral). A twin of the internal state would therefore never settle, and it would blur the mechanical measurement. The twins are therefore \emph{driven} \citep{Pecora1990}: before every step, each twin's $\ket\Psi$ and guidance state are copied from the baseline. The lemma concerns a fixed trajectory. In the coupled system, $\Psi$-perturbations change the forces and position perturbations change $H_r$, so the full tangent dynamics is not neutral in general. The twins measure an exponent conditional on the internal state and the guidance. That is the quantity that decides whether the tracking loop holds its agents. The full system does have an exactly neutral direction, the global phase $\ket\Psi\to e^{i\varphi}\ket\Psi$, which leaves every $\rho_r$ unchanged; the internal state is therefore never asymptotically stable as a whole.
+
+\paragraph{Windows and phase diagrams.} Unless stated otherwise, the window is $W=10$ steps ($85\km$) and averages use the settled part of each run, after its first third. Local exponents, and the fraction of time an agent is locally unstable, can depend on $W$; \cref{tab:conv} shows that here the dependence is weak. Window-averaged exponents do not depend on $W$, because the window growths telescope: the logarithms of successive growths add up to the total growth, however the run is cut. The phase diagrams draw each agent's worldline, and its synchronization error $L\xi_r$, in three dimensions, colored by $\lambda^{\rm loc}_r(t)$ on a diverging scale centered at zero. The negative and positive sides of the scale are set separately, because contracting rates are an order of magnitude larger than the brief positive excursions.
+
+%=====================================================================
+\section{Numerical experiments}\label{sec:experiments}
+%=====================================================================
+
+All equations are integrated with classical RK4 (fourth-order Runge--Kutta) in coordinate time; RK4 advances the state by combining four estimates of its rate of change within each step. Two exact properties are restored after each step, because a numerical method preserves them only approximately: $\ket\Psi$ is renormalized to unit length (total probability one), and $u^0$ is reset to $\sqrt{1+|\bm u|^2}$ (the mass shell). Before these projections, the largest per-step drifts in E1 are $\NDriftNorm$ in $\|\Psi\|$ and $\NDriftShell$ in $u_\mu u^\mu$, which measures how small the integration error is. Field strengths and potential gradients are differentiated numerically. \Cref{tab:params} lists the parameters. The code is the \texttt{qse3-sim} package, and every number in this paper is written to a macro file by the scripts listed in \cref{app:repro}, so no value is copied by hand.
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Default parameters.}\label{tab:params}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Symbol & Meaning & Value\\
+\midrule
+$R$, $N$ & agents, internal dimension & $6$, $3$ (joint dimension $729$)\\
+$E_\nu$ & energy scale of $H_{\rm fl}$ & $4$\,GeV\\
+$m$, $\kappa$ & kinematic mass, refractive gain & $5\times10^{-2}\kmi$, $1$\\
+$A^a_\mu$ & fictitious gauge field (helical) & $A^3_y=b_hx$, $(A^1_z,A^2_z)=c_h(\cos,\sin)(2\pi x/120\km)$\\
+& & $b_h=2\times10^{-4}\,\mathrm{km}^{-2}$, $c_h=3\times10^{-3}\kmi$, $g=1$\\
+$\rho$ & matter density & uniform, $3$\,g\,cm$^{-3}$, $Y_e=0.5$\\
+$\mu_{\rm ent}$, $\mu_{\nu\nu}$, $\ell$ & entangler, forward-scattering-inspired, range & $10^{-4}\kmi$, $2\times10^{-3}\kmi$, $150\km$\\
+$L$, $\bm c_0$, $v_{\max}$ & Lorenz length scale, center, peak reference speed & $8\km$, $(0,0,-27)$, $0.55$\\
+$\kappa_c$, $\kappa_p$ & ring and pinning gains & $10^{-3}\kmi$, $3\times10^{-3}\kmi$\\
+$\Omega$, $\zeta$ & tracking bandwidth, damping & $0.02\kmi$, $1$\\
+$k_f$, $k_c$ & rigidity, consensus & $2\times10^{-4}\,\mathrm{km}^{-2}$, $2\times10^{-3}\kmi$\\
+$a_{\max}$, $\epsilon_f$, $\epsilon_t$ & actuator limit, governor floor and target & $0.03\kmi$, $0.35$, $0.6$\\
+& formation radius, initial guidance scatter & $40\km$, $10\km$\\
+$\Delta t$, $W$ & step, Lyapunov window & $8.5\km$, $10$ steps\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Initially, agents $1,\dots,6$ are in the flavor eigenstates $\nu_e,\nu_\mu,\nu_\tau,\nu_e,\nu_\mu,\nu_\tau$ (electron, muon and tau flavors), so the swarm starts unentangled. Each agent sits on its slot, moving with it, and its oscillator is displaced from the reference by a random $10\km$ vector, so the guidance layer must first synchronize. Segment $k$ of the attractor starts after a burn-in of $20+7k$ Lorenz units and lasts $6$, so segments do not overlap. Different segments therefore give different test paths along the same attractor. The experiments are:
+\begin{description}
+\item[E1] Main run with all diagnostics and both kinds of twins (segment 0).
+\item[E2] Ensemble over segments $0$--$9$ for five controllers: aware, naive, gain scheduling only, governor only, and aware without entanglement (the unentangled swarm, the baseline against which entanglement is judged). The guidance layer does not depend on the controller, so each segment gives six distinct guidance measurements (60 in total).
+\item[E3] Guidance margin sweep: the guidance layer alone, with gains scaled so that $\mu_{\min}/\lambda_{\max}\in[0.25,4]$, for $R\in\{4,6,8\}$ on segments $0$--$4$. Three more runs ($R=6$, segment 0, initial scatter $0.01\km$ so that the linear regime lasts) compare the slowest mode of the full, undriven network with \cref{eq:modes}.
+\item[E4] Convergence in the step size at a fixed window in km, and dependence on the window at a fixed step; this checks that results do not depend on numerical choices.
+\item[E5] Entangler sweep $\mu_{\rm ent}\in[0,4\times10^{-4}]\kmi$ for the aware and naive controllers: more or less entanglement.
+\item[E6] Actuator-limit sweep $a_{\max}\in[2.5\times10^{-3},3\times10^{-2}]\kmi$ for the aware controller, with and without entanglement: weaker and weaker actuators.
+\item[E7] A single unentangled agent, for the validity analysis of \cref{sec:validity}.
+\end{description}
+Formation quality is measured by the worst-pair relative distance error
+\begin{equation}
+D(t)=\max_{r<s}\frac{\big|\,|p_r-p_s|-d^*_{rs}\big|}{d^*_{rs}},
+\end{equation}
+the largest fractional deviation of any pair's distance from its design value at time $t$. A value $D=1\%$ means that no pair of agents is more than $1\%$ too close or too far apart. It is reported as its time mean $\langle D\rangle$ and its maximum over the settled part of each run. For reference the pair-averaged error, the same deviation averaged over all pairs instead of maximized, is also given.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+%=====================================================================
+
+\subsection{Consistency checks}
+Before any physics is interpreted, the implementation is checked against facts known in advance. For $R=1$ the swarm integrator reproduces the single-agent integrator to $10^{-9}\km$ in position and $10^{-12}$ in $u$ and $\ket\psi$. \Cref{eq:purity} holds to $\NPurityErr$ at every sample of E1. It is an algebraic identity, so this checks the implementation, not the physics. The reference spectrum over segment 0 is $(\NLamRef,\NLamTwo,\NLamThree)\kmi$. The largest exponent is $\NLamRefLorenz$ per Lorenz time. The long-time value is $0.906$, but a six-unit finite-time exponent varies strongly between segments (E2 spans $\NEnsLamLo$ to $\NEnsLamHi\kmi$), so the close agreement here is partly fortuitous. The sum rule is the real check: the exponents sum to $\NLamSumLorenz$ per unit time, against $\tr J=-13.67$. \Cref{fig:paths} shows the swarm on the attractor, and the same motion seen from the reference frame, where each agent settles onto its design slot.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_paths.png}
+\caption{E1. Left: six entangled agents following the Lorenz trajectory (dashed). Right: positions relative to the reference, $p_r-p_{\rm ref}$. Faint traces are the first third of the run, crosses the design slots, and dotted lines the guidance ring.}
+\label{fig:paths}
+\end{figure}
+
+\subsection{Exponents agree with the predictions}
+\Cref{tab:exponents} compares measured and predicted exponents on the settled part of E1. Three comparisons are made, of increasing strength.
+\begin{itemize}
+\item \emph{Guidance layer, per agent.} The driven nonlinear twins agree with \cref{eq:conditional} to within $\NGuidMaxRelErr\%$, and to within $\NEnsGuidMaxRelErr\%$ over the 60 distinct agent-segments of E2 (\cref{fig:exponents}a). As explained in \cref{sec:methods}, this is a check of the implementation.
+\item \emph{Tracking layer.} The mechanical twins agree with \cref{prop:tracking} to within $\NMechMaxRelErr\%$. Including the initial transient, when the guidance is not yet synchronized, the deviation is $\NMechFullMaxRelErr\%$.
+\item \emph{Guidance layer, full network (E3).} This is the independent test of \cref{prop:sync}: nothing is held fixed, and the whole network evolves freely. With no driving, the slowest mode of the simulated network stays within $\NCheckGapPct\%$ in amplitude of \cref{eq:modes} wherever it lies between $10^{-3}$ and $0.5\km$ (small enough to be linear, large enough to be above the integrator floor, the size below which numerical round-off dominates), for margins $0.5$, $1$ and $2$ (\cref{fig:exponents}b).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering\small
+\caption{E1, settled part: conditional Lyapunov exponents, $\kmi$. Agents 1 and 4 are anchors. $^\dagger$Uses $\lambda_{\max}$ of the whole segment.}\label{tab:exponents}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Layer & Agents & Measured (twins) & Predicted\\
+\midrule
+guidance, \cref{prop:conditional} & anchors & $\NGuidAnchorMeas$ & $\NGuidAnchorPred$\\
+guidance, \cref{prop:conditional} & followers & $\NGuidFollMeas$ & $\NGuidFollPred$\\
+tracking, \cref{prop:tracking} & all & $\NMechMin$ to $\NMechMax$ & $\NMechPred$\\
+transverse, \cref{prop:sync}$^\dagger$ & -- & -- & $\NTransExp$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_exponents.pdf}
+\caption{(a) Measured against predicted conditional exponents: the guidance layer over E2 (nonlinear driven twins against the free-flow prediction) and the tracking layer in E1 (Benettin twins against \cref{prop:tracking}); the dashed line is $y=x$. (b) E3: log-amplitude of the slowest synchronization mode from simulation (dashed) and from \cref{eq:modes} (thick), for three margins. The comparison uses the band between the dotted line ($10^{-3}\km$) and $0.5\km$; the integrator floor is near $10^{-6}\km$.}
+\label{fig:exponents}
+\end{figure}
+
+\subsection{Three-dimensional Lyapunov phase diagrams}
+A Lyapunov phase diagram draws an agent's path in three dimensions and colors each point by the local exponent there, so it shows \emph{where} on the attractor the agent is at risk. \Cref{fig:lyap3d} shows one anchor and one follower. Anchors ($m_r=5\times10^{-3}\kmi$) contract everywhere. Followers ($m_r=2\times10^{-3}\kmi$) are locally unstable on the lower arc of the large left lobe in \cref{fig:lyap3d}b, where the free flow stretches faster than their pull-back. With an $85\km$ window this happens during $\NUnstFollMin$--$\NUnstFollMax\%$ of the settled part of E1 ($\NUnstFollFullMin$--$\NUnstFollFullMax\%$ of the whole run). Over E2 the average is $\NEnsUnstFollMean\%$, with a maximum of $\NEnsUnstFollMax\%$. Anchors are never locally unstable (maximum $\NEnsUnstAnchMax\%$). At a fixed step, varying the window from $17$ to $341\km$ changes the E1 follower fraction (mean over followers) only between $\NWinUnstLo$ and $\NWinUnstHi\%$ (\cref{tab:conv}). At the longest window only about $\NWinFewest$ settled windows remain, so the last figure rests on two windows. In the synchronization-error space the same agents spiral into the origin (perfect synchrony), and the positive stretches appear as brief outward excursions.
+\begin{plain}
+Being stable on average does not mean being stable everywhere. Followers, which are held only by their neighbors, are briefly pushed away from synchrony in one specific region of the attractor, and then pulled back. Anchors, held more strongly, never are.
+\end{plain}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_lyap3d.pdf}
+\caption{E1: 3D Lyapunov phase diagrams. Top: worldlines of an anchor (a) and a follower (b). Bottom: their synchronization errors $L\xi_r=L(s_r-s_{\rm ref})$. Color is the local conditional exponent $\lambda^{\rm loc}_r(t)$ measured by nonlinear twins; red marks where chaotic stretching beats the agent's coupling. \texttt{qse3-sim swarm} produces the diagrams for all six agents.}
+\label{fig:lyap3d}
+\end{figure}
+
+\subsection{The synchronization threshold}
+\Cref{fig:margin} shows E3, with medians over five segments for each $R$. \Cref{tab:margin} lists the final desynchronization, the largest distance between an oscillator and the reference at the end of the run, at four margins.
+
+\begin{table}[htbp]
+\centering\small
+\caption{E3: median final desynchronization of the guidance layer [km] over five segments, by ring size and margin $\mu_{\min}/\lambda_{\max}$. The initial scatter is $10\km$.}\label{tab:margin}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$R$ & margin $0.5$ & margin $1$ & margin $1.5$ & margin $3$\\
+\midrule
+$4$ & $\NMarginRFourHalf$ & $\NMarginRFourOne$ & $\NMarginRFourOneHalf$ & $\NMarginRFourThree$\\
+$6$ & $\NMarginRSixHalf$ & $\NMarginRSixOne$ & $\NMarginRSixOneHalf$ & $\NMarginRSixThree$\\
+$8$ & $\NMarginREightHalf$ & $\NMarginREightOne$ & $\NMarginREightOneHalf$ & $\NMarginREightThree$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At margin $0.5$ the coupling is too weak, and the oscillators wander over the attractor independently. Expressed in the margin $\mu_{\min}/\lambda_{\max}$, the transition lies in the same range for all three ring sizes, as \cref{prop:sync} predicts. It is broad, and its position varies between ring sizes, for two reasons: $\lambda_{\max}$ is a finite-time exponent that differs between segments (from $\NEnsLamLo$ to $\NEnsLamHi\kmi$ in E2), and the local stretching of the flow exceeds its average. The default network has margin $\NMargin$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig_margin.pdf}
+\caption{E3: final desynchronization of the guidance layer against the margin $\mu_{\min}/\lambda_{\max}$, for each ring size (median and interquartile range over five segments). Dotted: the initial $10\km$ scatter.}
+\label{fig:margin}
+\end{figure}
+
+\subsection{Entanglement and actuation}
+\Cref{fig:entanglement} shows the internal state in E1. Entanglement is measured by the entanglement entropy of each agent with the rest, in bits: $0$ for no entanglement, $\log_2N$ for the maximum. Entropies rise from zero and level off at $\NMainSMin$--$\NMainSMax$ bits (the maximum is $\log_23=1.585$), while $\epsilon_r$ falls to $\NMainEpsMin$--$\NMainEpsMax$. The governor begins to throttle the entangler when $\min_r\epsilon_r$ crosses the target $\epsilon_t=0.6$, at $t\approx\NThrottleStart\times10^3\km$. The throttle then decays to $\NThrottleMin$ without reaching zero, so the entropies keep growing slowly for some time before they level off. Agents 2 and 3 end less entangled than the rest.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_entanglement.pdf}
+\caption{E1: (a) entanglement entropy of each agent with the rest; (b) actuation efficiency $\epsilon_r$ and the governor's throttle $\theta$ (dash-dot). The dashed line is the floor $\epsilon_f$.}
+\label{fig:entanglement}
+\end{figure}
+
+\subsection{Formation performance and ablations}
+\Cref{tab:ensemble} and \cref{fig:formation} summarize E2. Each controller is compared with the unentangled swarm on the same segment, which removes the variation between segments. Paired differences of $\langle D\rangle$ against the unentangled swarm, with 95\% $t$-intervals (the range that contains the true mean difference with 95\% confidence) over the ten segments, are listed below; the count in brackets is the number of segments (out of 10) in which the controller's error was lower. A negative difference means a smaller error than without entanglement. No actuator saturated in E2.
+\begin{itemize}
+\item aware: $\NDiffAware\pm\NDiffAwareCi$ percentage points ($\NWinsAware$);
+\item naive: $\NDiffNaive\pm\NDiffNaiveCi$ points ($\NWinsNaive$);
+\item gain scheduling only: $\NDiffGainOnly\pm\NDiffGainOnlyCi$ points ($\NWinsGainOnly$);
+\item governor only: $\NDiffGovOnly\pm\NDiffGovOnlyCi$ points ($\NWinsGovOnly$).
+\end{itemize}
+
+The ablations separate the two mechanisms. At the same mean efficiency ($\epsb=\NEnsGainOnlyEps$), gain scheduling alone lowers $\langle D\rangle$ from $\NEnsNaiveMean\%$ (naive) to $\NEnsGainOnlyMean\%$ and beats the unentangled swarm in $\NWinsGainOnly$ of 10 segments. Gain scheduling is therefore what removes the naive penalty. It is not sufficient on its own, because without the governor $\NGainOnlyBelowFloor\%$ of agents end below the floor $\epsilon_f$ (lowest $\epsilon_r=\NGainOnlyEpsMin$). There the gain is capped by \cref{eq:delivered}, and the loop again under-delivers. The governor alone keeps every agent above the floor ($\epsb=\NEnsGovOnlyEps$) but leaves the gain unscheduled, and it is worse than the unentangled swarm in every segment. Combined, the governor keeps $\epsilon_r$ where gain scheduling can compensate fully (lowest final $\epsilon_r=\NAwareEpsFinalMin$), and the aware controller has the lowest error of the five in $\NAwareBestCount$ of 10 segments.
+\begin{plain}
+Each mechanism fixes one half of the problem. Gain scheduling makes up for weakened actuation, but only down to the floor $\epsilon_f$. The governor keeps actuation above that floor, but does not by itself make up for the weakening. Only together do they beat the unentangled swarm consistently.
+\end{plain}
+
+For the aware controller, \cref{sc:shield}(i) predicts an entangled-to-unentangled error ratio near $\epsb$. The mean ratio is $\NShieldRatioMean$, against a mean $\epsb$ of $\NShieldEpsMean$. The ratio lies within $0.1$ of $\epsb$ in $\NShieldNOk$ of 10 segments (median deviation $\NShieldMedDev$, maximum $\NShieldMaxDev$), (\cref{fig:formation}c). The agreement is in level rather than trend: $\epsb$ varies only from $\NAwareEpsLo$ to $\NAwareEpsHi$ across segments, too narrow a range to test whether the ratio follows it, and the correlation between ratio and $\epsb$ is $\NShieldCorr$.
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{E2: formation over ten non-overlapping attractor segments, settled part. $\langle D\rangle$ is the time mean of the worst-pair error: mean $\pm$ standard deviation over segments, with the range in brackets. ``Worst'' is the mean over segments of the per-run maximum of $D$, ``Pair'' the pair-averaged error, and ``Track'' the mean over segments of the per-run maximum tracking error.}\label{tab:ensemble}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Controller & $\langle D\rangle$ [\%] & Worst [\%] & Pair [\%] & Track [km] & $\epsb$\\
+\midrule
+aware & $\NEnsAwareMean\pm\NEnsAwareSd$ [$\NEnsAwareLo$, $\NEnsAwareHi$] & $\NEnsAwareWorstMax$ & $\NEnsAwarePair$ & $\NEnsAwareTrack$ & $\NEnsAwareEps$\\
+gain scheduling only & $\NEnsGainOnlyMean\pm\NEnsGainOnlySd$ [$\NEnsGainOnlyLo$, $\NEnsGainOnlyHi$] & $\NEnsGainOnlyWorstMax$ & $\NEnsGainOnlyPair$ & $\NEnsGainOnlyTrack$ & $\NEnsGainOnlyEps$\\
+governor only & $\NEnsGovOnlyMean\pm\NEnsGovOnlySd$ [$\NEnsGovOnlyLo$, $\NEnsGovOnlyHi$] & $\NEnsGovOnlyWorstMax$ & $\NEnsGovOnlyPair$ & $\NEnsGovOnlyTrack$ & $\NEnsGovOnlyEps$\\
+naive & $\NEnsNaiveMean\pm\NEnsNaiveSd$ [$\NEnsNaiveLo$, $\NEnsNaiveHi$] & $\NEnsNaiveWorstMax$ & $\NEnsNaivePair$ & $\NEnsNaiveTrack$ & $\NEnsNaiveEps$\\
+unentangled & $\NEnsUnentMean\pm\NEnsUnentSd$ [$\NEnsUnentLo$, $\NEnsUnentHi$] & $\NEnsUnentWorstMax$ & $\NEnsUnentPair$ & $\NEnsUnentTrack$ & $\NEnsUnentEps$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_formation.pdf}
+\caption{E2. (a) Worst-pair error $D(t)$, median and interquartile range over ten segments. (b) $\langle D\rangle$ per segment for all five controllers; gray lines join the same segment. (c) Ratio of entangled to unentangled $\langle D\rangle$ for the aware and naive controllers, each against its own mean efficiency, with the scaling of \cref{sc:shield}(i).}
+\label{fig:formation}
+\end{figure}
+
+\Cref{fig:sweeps} shows the single-run sweeps on segment 0. Without entanglement both controllers give $\langle D\rangle=\NMuZeroWorst\%$. As the entangling rate $\mu_{\rm ent}$ grows to $4\times10^{-4}\kmi$:
+\begin{itemize}
+\item the naive error rises to $\NMuMaxNaive\%$ (worst $\NMuMaxNaiveWorst\%$, $\epsb=\NMuMaxEpsNaive$);
+\item the aware error falls to $\NMuMaxAware\%$, more slowly once the governor holds $\epsb$ near $\NMuMaxEpsAware$.
+\end{itemize}
+Shielding ends when the actuator saturates, as \cref{sc:shield}(ii) predicts. At $a_{\max}=5\times10^{-3}\kmi$ the entangled swarm has $\NAmaxMidEnt\%$, against $\NAmaxMidUnent\%$ unentangled. At $2.5\times10^{-3}\kmi$ it loses formation entirely ($\NAmaxLowEnt\%$, saturated $\NAmaxLowSat\%$ of the time), while the unentangled swarm is unaffected ($\NAmaxLowUnent\%$). Entanglement thus helps the aware controller only as long as its actuators have strength to spare.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_sweeps.pdf}
+\caption{(a) E5: $\langle D\rangle$ against the entangling rate. (b) E6: aware controller with and without entanglement, against the actuator limit.}
+\label{fig:sweeps}
+\end{figure}
+
+%=====================================================================
+\section{Scaling to eleven agents over a long horizon}\label{sec:scaling}
+%=====================================================================
+
+The experiments above use six agents over six Lorenz units. Here they are repeated for every swarm size from $R=1$ to the largest that can be integrated exactly on the available hardware, over a horizon almost seven times longer. The question is whether the conclusions survive when the swarm grows and when there is much more time for entanglement to build up and for errors to accumulate.
+
+\paragraph{Setup.} The joint state has $3^R$ amplitudes, so each added agent triples the size of the computation. Every term of \cref{eq:Hswarm} is applied by permuting and contracting that tensor (the joint state stored as an array with one index per agent), so the cost per step grows roughly as $R^2\,3^R$. On two cores, one run of $R=\NScRmax$ ($\NScDimMax$ amplitudes) over the long horizon takes $\NScMinutesMax$ minutes. $R=12$ would take about four times longer, so $R=\NScRmax$ is the practical limit. The horizon is 40 Lorenz units ($\NScDuration\km$) with $\Delta t=\NScDt\km$, inside the range validated in \cref{app:conv}.
+
+To compare sizes fairly, the guidance gains are rescaled for each $R$ so that the margin $\mu_{\min}/\lambda_{\max}$ stays at the six-agent value of $2.59$. Without rescaling, the margin of a two-anchor ring falls with $R$ (S2 below), because a longer ring has followers farther from any anchor. For each $R$ the aware, naive and unentangled controllers are run (experiment S1), and for $2\le R\le9$ also the two ablations.
+
+Unentangled runs exploit an exact property of the model: with $J_{rs}=0$ the Hamiltonian is a sum of one-agent terms, so a product state (one independent state per agent) stays a product. These runs evolve $3R$ amplitudes instead of $3^R$; a test checks that this agrees with the full tensor evolution. Mechanical Benettin twins are run for $R\le6$, where they are affordable.
+
+Error bars are the range of the means over four consecutive blocks of the settled part, a simple measure of how much the result varies within one long run. A run is stopped if its Lorentz factor exceeds 100 or its state becomes non-finite (numerical overflow). This happened once, for gain scheduling only at $R=9$, after $\NScGainOnlyDiverge\times10^3\km$, by which point its formation was already lost.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_scaling_formation.pdf}
+\caption{S1, $R=1$--$\NScRmax$, 40 Lorenz units, guidance margin held at 2.59. (a) Time-averaged worst-pair error $\langle D\rangle$; bars are the range over four blocks of the settled part. (b) Mean efficiency $\epsb$ (solid) and lowest final $\epsilon_r$ (dashed); dotted line: the governor floor. (c) Wall time per run without twins.}
+\label{fig:scaling_formation}
+\end{figure}
+
+\paragraph{Formation.} The results are in \cref{fig:scaling_formation} and \cref{tab:scaling}; \cref{app:sizes} shows the time series and trajectories behind them, size by size.
+\begin{itemize}
+\item \emph{Aware controller.} $\langle D\rangle$ stays between $\NScAwareRangeLo$ and $\NScAwareRangeHi\%$ at every size, including $\NScAwareMax\%$ at $R=\NScRmax$. It beats the unentangled swarm ($\NScUnentRangeLo$--$\NScUnentRangeHi\%$) at all $\NScNBoth$ sizes with $R\ge2$. The governor holds $\epsb$ between $\NScEpsAwareLo$ and $\NScEpsAwareHi$ for $R\ge3$, and no agent ends below $\NScEpsMinAwareAll$.
+\item \emph{Naive controller.} Over the long horizon it fails, and it fails earlier as the swarm grows. With no governor, entanglement keeps growing toward its maximum and $\epsb$ falls: to $\NScNaiveEightEps$ at $R=8$, and to $\NScEpsNaiveMax$ at $R=\NScRmax$. $\langle D\rangle$ reaches $\NScNaiveSeven\%$ at $R=7$. From $R=\NScNaiveLostFrom$ on the formation is lost ($\NScNaiveEight\%$ at $R=8$, $\NScNaiveMax\%$ at $R=\NScRmax$). This is \cref{sc:shield}(iii) in the limit $\epsilon\to0$: the agents keep only a few percent of their actuation authority.
+\item \emph{Ablations.} They reproduce the six-agent conclusion at larger scale. Gain scheduling alone cannot hold $\epsilon_r$ above the floor, and it loses formation from $R=8$ ($\NScGainOnlyEight\%$, then $\NScGainOnlyNine\%$ at $R=9$ with $\epsb=\NScGainOnlyNineEps$). The governor alone keeps $\epsilon_r$ near the floor but leaves the gain unscheduled, so it holds formation ($\NScGovOnlyLo$--$\NScGovOnlyHi\%$) but stays worse than the aware controller at every size.
+\end{itemize}
+\begin{plain}
+The larger the swarm, the more partners each agent can become entangled with, and the further its efficiency can fall. A controller that ignores this works for small swarms and fails for large ones. The aware controller's error barely changes from one agent to eleven.
+\end{plain}
+
+\begin{table}[htbp]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{S1 by swarm size. ``guid.\ err.''\ is the largest relative deviation of a guidance exponent (driven twins) from \cref{eq:conditional}. $\bar\lambda_{\rm mech}$ is from Benettin twins ($R\le6$). ``unst.''\ is the fraction of settled time followers are locally unstable. $\Sigma/|\langle A\rangle|$ is the median branch-spread ratio of \cref{sec:validity}, and the last column is wall time for the aware run.}\label{tab:scaling}
+\input{table_scaling.tex}
+\end{table}
+
+\paragraph{Exponents.} Across all sizes the driven guidance twins agree with \cref{eq:conditional} to within $\NScGuidErrMax\%$ (\cref{fig:scaling_lyapunov}a). The deviation grows with $R$ because the rescaled gains make $m_r\Delta t$, the pull-back per time step, larger, which increases the integration error. The mechanical twins agree with \cref{prop:tracking} to within $\NScMechErrMax\%$ for $2\le R\le6$. The exception is $R=1$ ($\NScMechROne$ against $-2.00\times10^{-2}\kmi$). A single agent has no consensus or rigidity terms, so its error dynamics is critically damped with a repeated eigenvalue (a Jordan block, in matrix terms). Its error then decays as $t\,e^{\lambda t}$ instead of $e^{\lambda t}$, and finite-window exponents converge slowly from above.
+
+\paragraph{Local instability.} Followers are locally unstable for $\NScUnstThree\%$ of the settled time at $R=3$, $\NScUnstSix\%$ at $R=6$, and never for $R\ge7$ (\cref{fig:scaling_lyapunov}b). This follows from \cref{prop:conditional}. Holding $\mu_{\min}$ fixed requires larger gains as the ring grows, so a follower's pull-back $m_r=2\kappa_c$ rises from $\NScFollGainThree$ at $R=3$ to $\NScFollGainEleven\kmi$ at $R=11$. That eventually exceeds the local stretching rate of the Lorenz flow everywhere on the attractor. The same argument explains the smallest sizes, where the opposite happens. With one or two agents every agent is an anchor, but the margin-matched gains are small ($\kappa_c=\NSzKcOne\kmi$ at $R=1$, against $\NSzKcEleven\kmi$ at $R=11$), and the anchors themselves are locally unstable $\NSzAnchUnstOne\%$ ($R=1$) and $\NSzAnchUnstTwo\%$ ($R=2$) of the settled time; at $R=3$ this falls to $\NSzAnchUnstThree\%$. Holding the average margin fixed therefore does not hold the local picture fixed. The per-agent phase diagrams for every size are in \cref{app:sizes}.
+
+\paragraph{Mean-field validity.} The median branch-spread ratio of \cref{sec:validity} lies between $\NScSpreadMin$ ($R=1$) and $\NScSpreadMaxv$ (\cref{fig:scaling_lyapunov}c), so the caveat of \cref{sec:validity} holds at every size.
+
+\paragraph{Integration error.} The norm of $\ket\Psi$ before projection drifts by at most $\NScDriftNorm$ per step ($R=11$), compared with $\NScDriftNormSix$ at $R=6$. The growth comes from the Hamiltonian's norm, which grows with $R$: more pairs interact, so the state changes faster within each step. \Cref{tab:scaling_conv} repeats $R=9$ at half the step. The drift falls to $\NScHalfDrift$ per step. The aware $\langle D\rangle$ and $\epsb$ are unchanged to three significant figures, and the naive collapse is reproduced to within $0.5\%$. The conclusions therefore do not depend on the step size.
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Step-size check of S1 at $R=9$ (aware and naive) over the full long horizon.}\label{tab:scaling_conv}
+\input{table_scaling_conv.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_scaling_lyapunov.pdf}
+\caption{S1 diagnostics by swarm size. (a) Guidance exponents of every agent, measured with driven twins against \cref{eq:conditional}. (b) Fraction of settled time followers are locally unstable. (c) Median ratio of force-operator spread to mean-field acceleration.}
+\label{fig:scaling_lyapunov}
+\end{figure}
+
+\paragraph{Entangler and actuator sweeps at every size (S4).} The six-agent sweeps E5 and E6 (\cref{fig:sweeps}) are repeated for every size. They use the settings of the six-agent experiments (segment 0, six Lorenz units, $\Delta t=8.5\km$), with the guidance gains rescaled for each $R$ to the six-agent margin, as in S1. Sizes $R\le8$ use the full grids; for $R=9$--$11$, where one entangled run takes up to $49$ minutes, each sweep uses three points. At $R=6$ the gains equal the defaults, and the sweeps reproduce E5 and E6 exactly. \Cref{tab:sweeps_size} and \cref{fig:sweeps_size} give the results.
+\begin{itemize}
+\item \emph{Aware controller, more entanglement (E5).} At every size the error falls as the entangling rate grows: at $\mu_{\rm ent}=4\times10^{-4}\kmi$ it is $\NSwAwareFourLo$--$\NSwAwareFourHi\%$, below its value without the engineered entangler at every size. The shielding of \cref{sc:shield}(i) therefore holds at every size.
+\item \emph{Naive controller, more entanglement (E5).} The error grows with both $\mu_{\rm ent}$ and $R$. At the default rate it ranges from $\NSwNaiveOneLo\%$ ($R=2$) to $\NSwNaiveOneHi\%$; at $\mu_{\rm ent}=4\times10^{-4}\kmi$ it reaches $\NSwNaiveFourHi\%$ at $R=\NSwNaiveFourArgmax$. No size loses formation entirely over this short horizon: the collapse seen in S1 needs the longer time for $\epsb$ to fall toward zero.
+\item \emph{Weaker actuators (E6).} The unentangled swarm is unaffected at every size (at most $\NSwLowUnentHi\%$). The entangled aware swarm is not. At $a_{\max}=5\times10^{-3}\kmi$ shielding survives only up to $R=\NSwShieldUpTo$ (entangled-to-unentangled ratio below 1); for larger swarms the ratio rises to as much as $\NSwMidRatioHi$. At $a_{\max}=2.5\times10^{-3}\kmi$ the entangled swarm reaches $\NSwLowMidLo$--$\NSwLowMidHi\%$ for $R=3$--$5$ and loses formation entirely from $R=\NSwLowLostFrom$ on. This is \cref{sc:shield}(ii): the larger the swarm, the lower its efficiency and the larger the boosted command $|a^{\rm cmd}_r|/\max(\epsilon_r,\epsilon_f)$, so the actuator saturates sooner.
+\end{itemize}
+\begin{plain}
+More entanglement helps a controller that knows about it and hurts one that does not, at every swarm size. The help has a price: the controller must push harder to compensate, and larger swarms run out of actuator strength first.
+\end{plain}
+
+\begin{table}[htbp]
+\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\caption{S4: E5 and E6 at every swarm size; $\langle D\rangle$ [\%] on the settled part of segment 0 (six Lorenz units). E5 columns: entangling rate $\mu_{\rm ent}$ in $10^{-4}\kmi$ (the default is $1$). E6 columns: aware controller, entangled and unentangled, at two actuator limits in $\kmi$. Runs above $100\%$ have lost formation. $R=1$ has no pair distances and is omitted.}\label{tab:sweeps_size}
+\input{table_sweeps_size.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_sweeps_size.pdf}
+\caption{S4. (a, b) E5: $\langle D\rangle$ against the entangling rate for the aware and naive controllers, one line per swarm size. (c) E6: ratio of entangled to unentangled $\langle D\rangle$ for the aware controller against the actuator limit; below the dotted line entanglement helps.}
+\label{fig:sweeps_size}
+\end{figure}
+
+\paragraph{The guidance layer alone.} The guidance layer has no quantum cost (each oscillator has three numbers regardless of $R$), so it can be pushed much further. Two experiments use three segments each over the long horizon:
+\begin{itemize}
+\item \emph{S2, default gains, $R=1$--$\NScRGuideMax$.} The long horizon makes the finite-time exponent nearly segment-independent ($\NScLamLo$ to $\NScLamHi\kmi$). The two-anchor ring synchronizes up to $R=10$. At $R=11$ its margin is $\NScMarginElevenFixed$ and the median final desynchronization is $\NScGuideDesyncEleven\km$. From $R=\NScFirstBad$, where the margin falls below 1, it fails: $\NScGuideDesyncTwelve\km$ at $R=12$ and $\NScGuideDesyncThirtyTwo\km$ at $R=32$ (\cref{fig:scaling_guidance}a).
+\item \emph{S3, margin sweep for $R\in\{\NScThreshRs\}$.} The transition is sharp and the same for every size (\cref{fig:scaling_guidance}b), as \cref{prop:sync} predicts. At margin $0.5$ the oscillators wander over the attractor (at least $\NScMarginHalfLo\km$). At margin $1$ every size ends at $\NScMarginOneLo$--$\NScMarginOneHi\km$. At margin $1.25$ the final desynchronization is at most $\NScMarginOneTwoFiveMax\km$, and at margin $1.5$ at most $\NScMarginOneFiveMax\km$.
+\end{itemize}
+For $R\ge16$ the margin-matched gains are large. The points with margin $\ge1.25$ were therefore recomputed with a step four times finer, which removed a residual set by integration error.
+\begin{plain}
+What decides whether the guidance network synchronizes is the margin, not the number of agents. With fixed gains, a longer ring has a smaller margin and eventually fails; with gains chosen to keep the margin above about $1.25$, rings of any tested size synchronize.
+\end{plain}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_scaling_guidance.pdf}
+\caption{Guidance layer alone over 40 Lorenz units. (a) S2: default gains and a two-anchor ring, median and range of the final desynchronization over three segments; dotted: the initial scatter. (b) S3: final desynchronization against the margin for five ring sizes.}
+\label{fig:scaling_guidance}
+\end{figure}
+
+\paragraph{Animation.} \texttt{docs/swarm\_R11.gif} shows the $R=11$ aware run. The left panel shows the Lorenz guidance field on the $x$--$z$ plane, sliced at the reference's current $y$, with the agents' trails. The right panel shows the formation frame, the view of an observer riding with the reference, with slot deviations magnified and two vectors on each agent: the control acceleration minus the shared feed-forward, and the gauge (Wong) disturbance. The two vectors largely oppose each other, which is the controller cancelling the field.
+
+%=====================================================================
+\section{Benchmark of tracking control laws}\label{sec:benchmark}
+%=====================================================================
+
+The tracking loop of \cref{eq:command} uses a proportional--derivative (PD) correction. This section asks whether that choice matters. Four other classical laws replace it: proportional--integral (PI), proportional--integral--derivative (PID), sliding-mode control (SMC) and model predictive control (MPC). Everything else is kept identical: the feed-forward $a^*_r$, the distance rigidity, the velocity consensus, the gain scheduling, the governor, the actuator limit and the guidance layer. Any difference between the laws is therefore due to the law itself.
+
+\subsection{The five laws}
+Write the commanded acceleration of \cref{eq:command} as
+\begin{equation}\label{eq:law}
+a^{\rm cmd}_r=a^*_r+w_r+k_f\sum_{s\ne r}\big(|p_r-p_s|-d^*_{rs}\big)\hat n_{rs}+k_c\sum_{s\ne r}(v_s-v_r),
+\end{equation}
+where $w_r$, the tracking correction, is the only part that changes. With $e_r$ the tracking error and $z_r=\int_0^te_r\,dt'$ its time integral, the five laws are
+\begin{align}
+\text{PD:}\quad & w_r=-\Omega^2e_r-2\Omega\,\dot e_r, \label{eq:pd}\\
+\text{PI:}\quad & w_r=-\Omega^2e_r-\tfrac14\Omega^3z_r, \label{eq:pi}\\
+\text{PID:}\quad & w_r=-3\Omega^2e_r-3\Omega\,\dot e_r-\Omega^3z_r, \label{eq:pid}\\
+\text{SMC:}\quad & w_r=-\Omega\,\dot e_r-K\,\mathrm{sat}\!\left(\sigma_r/\phi\right),\qquad \sigma_r=\dot e_r+\Omega e_r, \label{eq:smc}\\
+\text{MPC:}\quad & w_r=\text{first move of the constrained optimal plan of \cref{eq:mpc}.} \notag
+\end{align}
+Each law is tuned to the same bandwidth $\Omega$, so that none is favored by simply being more aggressive.
+\begin{itemize}
+\item \emph{PD} is the law used so far: a spring toward the slot plus a damper, with both poles at $-\Omega$ (critical damping).
+\item \emph{PI} replaces the damper by an integral term, which accumulates past error. Integral action removes steady offsets, a standard reason to prefer it.
+\item \emph{PID} uses all three terms, with a triple pole at $-\Omega$.
+\item \emph{SMC} steers the error onto the sliding surface $\sigma_r=0$, on which $\dot e_r=-\Omega e_r$ and the error decays exponentially, and pushes back toward it with a fixed strength $K$. A pure switching law, $K\,\mathrm{sign}(\sigma_r)$, would chatter; the saturation function $\mathrm{sat}(x)=\max(-1,\min(1,x))$ smooths it inside a boundary layer of width $\phi$. The gain $K=10^{-3}\kmi$ exceeds the largest Wong disturbance seen in the simulations ($3.9\times10^{-4}\kmi$), the textbook condition for the surface to be reached, and $K/\phi=4\Omega$.
+\item \emph{MPC} plans ahead. At every instant, and for every agent and axis separately, it computes the sequence of corrections that best returns the error to zero over the next $N=30$ steps of $h=8.5\km$ while respecting the actuator limit, applies the first one, and repeats.
+\end{itemize}
+For MPC the error of one axis, $x=(e,\dot e)$, is predicted with the double-integrator model $x_{k+1}=Ax_k+Bw_k$, $A=\big(\begin{smallmatrix}1&h\\0&1\end{smallmatrix}\big)$, $B=(h^2/2,\,h)^\top$, and the plan solves the quadratic program
+\begin{equation}\label{eq:mpc}
+\min_{w_0,\dots,w_{N-1}}\ \sum_{k=1}^{N}x_k^\top Qx_k+\sum_{k=0}^{N-1}\rho\,w_k^2\quad\text{subject to}\quad \underline w\le w_k\le\overline w,
+\end{equation}
+with $Q=h\,\mathrm{diag}(1,2/\Omega^2)$, $\rho=h/\Omega^4$, and the last stage weighted by the solution of the discrete Riccati equation. The bounds $\underline w,\overline w$ are what is left of the actuator limit $a_{\max}/(\sqrt3\,G_r)$ per axis after the feed-forward and formation terms. The weights are chosen so that, without the bounds, the continuous-time limit of the optimal correction is exactly the PD law. At the sampling step used here the unconstrained gains come out slightly softer, $0.84\Omega^2$ and $1.76\Omega$ (\cref{tab:laws}), because a discrete plan anticipates the motion between samples. Beyond this, MPC can differ from PD only through the constraint, which is the feature that distinguishes it in practice. The program is solved by an accelerated projected-gradient method; when the unconstrained optimum already satisfies the bounds it is used directly.
+
+PI and PID add the integral $z_r$ to the simulated state, so that the Lyapunov twins copy it like any other state variable. Integration is paused for an agent whose actuator is saturated, the standard anti-windup measure that keeps the integral from growing while the actuator cannot act on it.
+
+\subsection{What the linear analysis predicts}
+Inside its boundary layer SMC is linear, and MPC without active constraints is a linear feedback, so all five laws have a linearization of the form of \cref{prop:tracking}. Its stiffness and damping gains, and for PI and PID an integral gain, are listed in \cref{tab:laws} together with the predicted mechanical exponent, the largest real part of the closed-loop spectrum (\cref{prop:tracking}, extended by the state $z$ for PI and PID).
+
+\begin{proposition}[PI cannot hold a formation]\label{prop:pi}
+Under the assumptions of \cref{prop:tracking}, the PI law \cref{eq:pi} with any gains $k_p,k_i>0$ makes the tracking error unstable, whatever the rigidity and consensus gains.
+\end{proposition}
+\begin{proof}
+Rigidity and consensus act only on differences between agents, so the common mode $\bar e=\tfrac1R\sum_re_r$ obeys the single-agent dynamics $\dddot{\bar e}=-k_p\dot{\bar e}-k_i\bar e$, with characteristic polynomial $s^3+k_ps+k_i$. Its $s^2$ coefficient is zero. The roots sum to zero and multiply to $-k_i<0$, so at least one real root is negative, and the remaining pair sums to a positive number: it has a positive real part.
+\end{proof}
+\begin{plain}
+Each agent is, mechanically, a mass: a push changes its velocity, not its position. A controller that only reacts to the position error and its accumulated history, but never to the velocity, keeps overshooting by more each time. Damping, the derivative term, is what PI lacks.
+\end{plain}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Linearized gains of the five tracking laws (per axis, in units of $\Omega=0.02\kmi$) and the predicted mechanical exponent of the six-agent formation with rigidity and consensus included. For SMC the gains are those inside the boundary layer; for MPC, those of the unconstrained plan.}\label{tab:laws}
+\input{table_laws.tex}
+\end{table}
+
+\subsection{Experiments}
+Four experiments compare the laws; each changes only the law relative to the corresponding earlier experiment.
+\begin{description}
+\item[B1] The ensemble of E2: six agents, segments $0$--$9$, for every law with the aware and naive controllers and without entanglement (150 runs).
+\item[B2] The actuator-limit sweep of E6: segment 0, $a_{\max}\in\{2.5,5,10,30\}\times10^{-3}\kmi$, every law, entangled (aware) and unentangled.
+\item[B3] Every swarm size, as in S4: $R=2$--$11$, segment 0, guidance margin held at the six-agent value, every law with the aware and naive controllers. The PD runs are those of S4.
+\item[B4] Benettin twins (\cref{sec:methods}) for every stable law, six agents, segment 0, to test the predicted mechanical exponents of \cref{tab:laws}.
+\end{description}
+
+\subsection{Results}
+\Cref{tab:benchmark} summarizes B1 and B4, and \cref{fig:benchmark} shows B1--B3.
+
+\paragraph{The linear analysis holds for every law (B4).} For PD, PID, SMC and MPC, the measured mechanical exponents agree with the predictions of \cref{tab:laws} to within $\NBPDTwinErr$, $\NBPIDTwinErr$, $\NBSMCTwinErr$ and $\NBMPCTwinErr\%$. As \cref{prop:pi} predicts, all $\NBDivPIN$ PI runs of B1 diverge, between $\NBDivPILo$ and $\NBDivPIHi\km$ after the start; PI also fails at every swarm size in B3 and, with entanglement, at every actuator limit in B2.
+
+\paragraph{The law matters, and the ranking depends on the controller (B1).}
+\begin{itemize}
+\item \emph{Aware controller.} SMC has the lowest error, $\NBSMCAware\pm\NBSMCAwareSd\%$, lower than PD in $\NBSMCWins$ of 10 segments (paired difference $\NBSMCDiff\pm\NBSMCDiffCi$ points). PID follows with $\NBPIDAware\%$ ($\NBPIDDiff\pm\NBPIDDiffCi$ points, lower in $\NBPIDWins$ of 10). PD gives $\NBPDAware\%$, and MPC is slightly but consistently worse than PD, $\NBMPCAware\%$ ($\NBMPCDiff\pm\NBMPCDiffCi$ points, lower in none of the 10), because its unconstrained gains are slightly softer.
+\item \emph{Naive controller.} The ranking changes. PID is best by far, $\NBPIDNaive\%$ against $\NBPDNaive\%$ for PD and $\NBMPCNaive\%$ for MPC, and SMC becomes the worst stable law, $\NBSMCNaive\%$. The naive loop's main disturbance is the undelivered feed-forward $(1-\epsilon)a^*$ of \cref{sc:shield}(iii), a slowly varying bias of the order of the reference acceleration. Integral action removes slowly varying biases, which is what PID's extra term does. SMC, by contrast, is guaranteed to hold its surface only while the disturbance stays below its switching gain $K$; the undelivered feed-forward, up to about $10^{-3}\kmi$, violates that condition.
+\item \emph{Without entanglement.} PID and SMC again roughly halve the error of PD ($\NBPIDUnent$ and $\NBSMCUnent\%$ against $\NBPDUnent\%$), because both reject the Wong disturbance more strongly. The benefit of entanglement for the aware controller (the ratio aware/unentangled) is therefore smaller for them, $\NBPIDRatio$ and $\NBSMCRatio$ against $\NBPDRatio$ for PD: shielding matters less when the loop already rejects the disturbance.
+\item \emph{Effort.} The mean commanded acceleration is the same for every stable law to within $0.1\%$ ($\approx\NBPDEffort\kmi$), because it is dominated by the feed-forward of the chaotic reference; the laws differ in how they distribute the small correction, not in how hard they push.
+\end{itemize}
+
+\paragraph{Weak actuators reverse the picture (B2).} At $a_{\max}=5\times10^{-3}\kmi$, where the constraint starts to bind, MPC has the lowest error, $\NBMPCMidAmax\%$, against $\NBSMCMidAmax\%$ for SMC, $\NBPDMidAmax\%$ for PD and $\NBPIDMidAmax\%$ for PID: planning with the constraint pays off exactly when the constraint is active. At $a_{\max}=2.5\times10^{-3}\kmi$ only SMC keeps the formation ($\NBSMCLowD\%$, saturated $\NBSMCLowSat\%$ of the time). PD ($\NBPDLowD\%$), PID ($\NBPIDLowD\%$) and MPC ($\NBMPCLowD\%$) lose it. PD and PID, which lose it by far, also lose efficiency: $\epsb$ falls to $\NBPDLowEps$ and $\NBPIDLowEps$, against $\NBSMCLowEps$ for SMC and $\NBMPCLowEps$ for MPC, which only just loses it. This is consistent with a cascade the model allows: saturation breaks the formation, the agents' velocities then differ, the forward-scattering channel $\mu_{\nu\nu}(1-\hat{\bm v}_r\cdot\hat{\bm v}_s)$, which the governor does not throttle, entangles them further, and lower efficiency makes saturation worse. Without entanglement every stable law holds formation at every limit.
+
+\paragraph{Every size (B3).} The pattern of B1 holds from two to eleven agents (\cref{fig:benchmark}c). With the aware controller, SMC beats PD at every size ($\NBSMCSizeLo$--$\NBSMCSizeHi\%$ against $\NBPDSizeLo$--$\NBPDSizeHi\%$), PID beats it at every size but $R=5$ ($\NBPIDSizeLo$--$\NBPIDSizeHi\%$), and MPC is slightly worse than PD at every size ($\NBMPCSizeLo$--$\NBMPCSizeHi\%$). With the naive controller, PID has the lowest error at every size (at most $\NBPIDSizeNaiveHi\%$, against at most $\NBPDSizeNaiveHi\%$ for PD). SMC has the highest error among the stable laws from $R=3$ to $R=9$, and MPC at $R=10$ and $11$ (up to $\NBMPCSizeNaiveHi\%$). PI diverges at every size.
+
+\begin{plain}
+The choice of control law does matter, but not as much as whether the controller knows about entanglement. Among controllers that do, the two laws with extra robustness, sliding-mode and PID, hold the formation a quarter to a third more tightly than the plain PD law. The predictive MPC is no better than PD until the actuators become the bottleneck; then it is the best law, and at the weakest actuators sliding mode is the only one that survives. Without a velocity term (PI), no formation can be held at all.
+\end{plain}
+
+\begin{table}[htbp]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{B1 and B4: the five tracking laws on six agents. $\langle D\rangle$ is the mean over ten segments ($\pm$ standard deviation for the aware controller). ``aware $-$ PD'' is the paired difference from PD with its 95\% $t$-interval, and in brackets the number of segments (of 10) in which the law beats PD. Effort is the time-mean commanded acceleration. The last two columns compare the mechanical exponent measured with Benettin twins (B4, mean over agents) with \cref{tab:laws}.}\label{tab:benchmark}
+\input{table_benchmark.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_benchmark.pdf}
+\caption{Benchmark of tracking laws. (a) B1: $\langle D\rangle$ per segment for every law and controller; bars are means, and the dotted line marks diverged runs. (b) B2: aware controller with entanglement (solid) and without (dashed) against the actuator limit. (c) B3: $\langle D\rangle$ at every swarm size for the aware (solid) and naive (dashed) controllers. Runs that lose formation are drawn at the top of the axis.}
+\label{fig:benchmark}
+\end{figure}
+
+%=====================================================================
+\section{Entanglement in the Hilbert--Schmidt picture: numerical checks}\label{sec:hsnum}
+%=====================================================================
+
+\Cref{sec:hs} makes three claims that can be tested directly: the efficiency does not depend on the generators, it is a function of direction once the field direction is fixed, and its loss can be certified as entanglement rather than noise. They concern only the internal state, so they are tested on the internal dynamics alone.
+
+\paragraph{Setup (H1).} $R=2$--$8$ agents sit at their formation slots (Fibonacci sphere, radius $40\km$) and do not move. Their joint state evolves under \cref{eq:Hswarm} with the flavor Hamiltonian of \cref{tab:params} (mixing parameters rounded to global-fit values), the engineered exchange $J_{rs}=\mu_{\rm ent}e^{-d^*_{rs}/\ell}$ at full strength ($\theta=1$, no governor, so that entanglement grows unchecked), and the flavor-cycled initial state of \cref{sec:experiments}. Motion, the gauge term and the forward-scattering channel are left out: they change which states are reached, not the algebra being tested. The state is propagated exactly over $\NHsHorizon\km$ (six Lorenz units), with 121 samples (61 for $R=8$). Noise is modeled as local flavor dephasing of strength $q$ on every agent, $\rho\mapsto(1-q)\rho+q\sum_iP_i\rho P_i$ per agent, applied to the final state. As a control, the product of the same one-agent marginals, $\bigotimes_r\rho_r$, has exactly the same $\epsilon_r$ but is separable by construction. The script is independent of the swarm integrator (\cref{app:repro}).
+
+\paragraph{The efficiency is basis-free.} \Cref{eq:hsfree} holds to $\NHsIdErr$ in the Gell-Mann basis, in a random orthogonal rotation of it and in the Weyl--Heisenberg basis, for $N=2$--$5$ and for a pair of agents treated as one 9-level system; the completeness relation $\sum_kG_k\otimes G_k=\tfrac12\mathrm{SWAP}-\tfrac1{2N}\mathbbm{1}$ holds to $\NHsFierzErr$ in all three bases. Along every trajectory the three bases give the same $\epsilon_r$ to within $\NHsBasisDev$.
+
+\paragraph{Efficiency depends on direction.} With $\epsilon_r>0.05$, the directional efficiency along the agent's own charge exceeds the scalar efficiency by more than $10\%$ in $\NHsEtaRatioFrac\%$ of samples, and the ratio $\eta_r/\epsilon_r$ reaches $\NHsEtaRatioMax$, the bound $N-1$ of \cref{prop:eta} (median $\NHsEtaRatioMed$). \Cref{fig:hs}a shows six agents: both efficiencies fall together at first, but after about $12\times10^3\km$ the charges point in directions no pure state reaches, and on the second lobe $\eta_r$ is $1.7$ to $2$ times $\epsilon_r$.
+
+\paragraph{The efficiency loss is entanglement.} Because the joint state is pure, certificate (A) applies with right-hand side $1$, and it certifies every agent as entangled with the rest at every sample after the start ($\NHsAMin\%$) and at every size (\cref{tab:hs}, \cref{fig:hs}b). The pairwise certificates are weaker and weaken with size. The correlation-tensor test (B) certifies every pair for $R=2$ and $3$ but only $\NHsBEight\%$ of pairs at $R=8$; the exchange witness (C) certifies at most $\NHsCMax\%$. For $R=2$ it cannot fire at all: both agents have the same flavor Hamiltonian and the pair term is proportional to SWAP, so $\langle\mathrm{SWAP}\rangle=0$ is conserved from the initial state $\ket{e,\mu}$ and $\tr\mathcal{T}_{rs}$ stays exactly at the threshold $-1/2N$. The partial-transpose test finds most pairs entangled ($\NHsPptMin$--$100\%$), so (B) and (C) miss entangled pairs: the entanglement spreads over many agents and less of it is visible in any pair. As a sanity check, the product of the same marginals, with identical $\epsilon_r$, triggers no certificate at any size ($\NHsControlMax\%$, final states). This outcome is guaranteed by \cref{prop:certify} itself; its role is to show concretely that the same efficiencies can occur without entanglement, so that the efficiency alone does not prove it.
+
+\paragraph{Noise.} Certificate (A) remains valid for mixed states. Under local dephasing it still certifies every agent up to $q=\NHsNoiseQTwo$ at $R=2$, but only up to $q=\NHsNoiseQSeven$ at $R=\NHsNoiseRMax$ (\cref{fig:hs}c), because the global purity falls faster than the local one as $R$ grows. Beyond that, a low efficiency no longer proves entanglement.
+
+\begin{plain}
+The efficiency is the same whichever set of generators is used to write the state down. For three-level agents it depends on the direction in which they are pushed, and can differ from the scalar version by up to a factor of two. And the loss of efficiency in these simulations is provably entanglement, not noise: a deliberately unentangled state with the same efficiencies fails every test. Proving it for pairs of agents is harder than for one agent against the rest, because the entanglement is shared among many agents at once.
+\end{plain}
+
+\begin{table}[htbp]
+\centering\small
+\caption{H1: final mean scalar and directional efficiencies; fraction certified as entangled by each test of \cref{prop:certify}, averaged over all samples after the first (pairs: fraction of pairs); the partial-transpose reference; and $q^*$, the largest dephasing strength, on a grid of step $0.05$, at which (A) still certifies every agent (computed for $R\le7$).}\label{tab:hs}
+\input{table_hs.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_hs.pdf}
+\caption{H1. (a) Scalar efficiency $\epsilon_r$ (solid) and directional efficiency $\eta_r(\hat{\bm I}_r)$ (dashed) of six agents. (b) Time-mean fraction certified as entangled: each agent against the rest by (A), and pairs by the correlation tensor (B), the exchange witness (C) and the partial-transpose reference. (c) Fraction of agents certified by (A) after local flavor dephasing of strength $q$.}
+\label{fig:hs}
+\end{figure}
+
+\paragraph{Consequence for the earlier sections.} Every simulation of \cref{sec:results,sec:scaling,sec:benchmark} evolves a pure joint state, so by \cref{prop:certify}(A) every reduction of $\epsilon_r$ reported there is entanglement of agent $r$ with the rest of the swarm, not mixing. The controller steers along each agent's own charge, so $\epsilon_r$, not $\eta_r$, is the efficiency it experiences (\cref{prop:eta}).
+
+\input{sec_quantum.tex}
+
+%=====================================================================
+\section{Validity of the mean-field coupling}\label{sec:validity}
+%=====================================================================
+
+\Cref{eq:reduced} moves each agent with the \emph{expectation} (average) of its internal state. In quantum mechanics, however, the force is itself an operator: it can take different values on different components of the state. The coordinate acceleration of agent $r$ is
+\begin{equation}
+\hat A_r=\sum_aT_a\,\bm b_a+P_e\,\bm b_e,
+\end{equation}
+where $\bm b_a$ is the Wong acceleration per unit charge $a$ and $\bm b_e$ the refractive acceleration per unit $\nu_e$ weight, both mapped from $\dot{\bm u}$ to $\ddot{\bm x}$ with \cref{eq:relmap}. Components of the internal state with different charges are pushed in different directions, so a quantum description would split the agent's wave packet (the region where the particle may be found) into branches, as in a Stern--Gerlach experiment, where a beam of atoms splits in two according to their spin. The mean-field motion follows the average $\langle\hat A_r\rangle$, while the branches separate at a rate set by the spread
+\begin{equation}\label{eq:spread}
+\Sigma_r^2=\sum_{ij}C_{ij}\,\bm b_i\cdot\bm b_j,\qquad C_{ij}=\tfrac12\tr\!\big(\rho_r\{O_i,O_j\}\big)-\tr(\rho_rO_i)\tr(\rho_rO_j),
+\end{equation}
+with $O=(T_1,\dots,T_{N^2-1},P_e)$ and $\bm b=(\bm b_1,\dots,\bm b_{N^2-1},\bm b_e)$. $C_{ij}$ is the quantum covariance of the observables $O_i$ and $O_j$, so $\Sigma_r$ is the standard deviation of the acceleration operator, the branch spread. Two branches that start together separate by $w$ after roughly $t_w=\sqrt{2w/\Sigma_r}$ (the time to cover a distance $w$ at constant relative acceleration $\Sigma_r$). The mean-field description holds only while $t_w$ exceeds the time of interest, with $w$ the packet width \citep{Tully1990,Tully2012}.
+
+\Cref{fig:validity} shows the result. In E1 the median spread is $\NSpreadMed\kmi$ and the median mean-field acceleration is $\NMeanMed\kmi$. The ratio of the medians is $\NSpreadRatioOfMedians$, and the median of the instantaneous ratio $\Sigma_r/|\langle\hat A_r\rangle|$ is $\NSpreadMedianRatio$. Entanglement does not cause this. A single unentangled agent (E7) already has spread $\NSingleSpread\kmi$ against a mean of $\NSingleMean\kmi$ (median ratio $\NSingleMedianRatio$), because a flavor superposition is not an eigenstate of the force: it has no single definite value of the force. Entanglement lowers the \emph{mean} push, as \cref{prop:purity} says, but not the spread: each branch is still pushed as hard as before. With $\Sigma=\NSpreadMed\kmi$, branches separate by $1\,\mu$m after $\NTsepMicron\km$ and by $1$\,m after $\NTsepMeter\km$. Even a macroscopic $1\km$ separation takes only $\NTsepKm\km$, against a run of $\NDuration\km$. Wave-packet treatments of neutrino oscillations \citep{Giunti1998} work with microscopic packets, so as a model of free wave packets the mean-field coupling fails by many orders of magnitude.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_validity.pdf}
+\caption{(a) Branch spread $\Sigma_r$ of the force operator (solid) and mean-field acceleration (dashed), for the swarm (E1, median over agents) and a single unentangled agent (E7). (b) Time for branches to separate by a width $w$, at the median spread of E1.}
+\label{fig:validity}
+\end{figure}
+
+The same equations can be read as describing an \emph{engineered} agent: its internal state is a quantum register (a small quantum memory) on board, and its actuators respond to the register's expectation values. For such an agent \cref{eq:reduced} defines the actuation law and is not an approximation, and \cref{prop:purity,prop:sync,prop:conditional,prop:tracking} apply as stated. This reading has costs. Expectation values of an entangled register cannot be read from a single copy. They require many identically prepared copies of the \emph{whole} $R$-agent state evolving in lockstep, since the no-cloning theorem forbids copying an unknown quantum state, or weak measurement, which extracts a little information at a time but still disturbs and partly disentangles the register \citep{Wiseman2009}. The aware controller of this paper reads the exact reduced state, an oracle. A model of free particles would instead need branching dynamics, for example trajectory surface hopping or multi-configuration methods \citep{Tully1990,Tully2012}, in which the agent follows one branch at a time.
+\begin{plain}
+The model treats each agent as feeling the average of its quantum forces. For a real quantum particle this is badly wrong: the particle would split into pieces heading different ways long before the formation could form. The results therefore describe engineered agents, machines whose motors respond to averages computed from an on-board quantum memory, not free quantum particles.
+\end{plain}
+
+%=====================================================================
+\section{Discussion and limitations}\label{sec:discussion}
+%=====================================================================
+
+\paragraph{What the results establish.} Within the model, shared internal state changes formation control in three quantifiable ways.
+\begin{enumerate}
+\item Actuation authority is a function of purity (\cref{prop:purity}), in any generator basis and for any subsystem (\cref{prop:hsfree}); its loss is certifiably entanglement (\cref{prop:certify}, \cref{sec:hsnum}).
+\item A controller that ignores this under-delivers the feed-forward of a chaotic trajectory and lets distances drift (\cref{sc:shield}(iii), \cref{tab:ensemble}).
+\item A controller that schedules its gain on $\epsilon_r$ recovers the loop. Up to the actuator limit, it also benefits from entanglement's attenuation of a disturbance that acts through the same charge (\cref{sc:shield}(i)--(ii), \cref{fig:sweeps}).
+\end{enumerate}
+The choice of tracking law matters too, but less than awareness of entanglement: SMC and PID improve on PD, PID tolerates a naive design best, MPC helps only when the actuator limit binds, and PI fails (\cref{sec:benchmark}). The shared internal state is certifiably non-classical (every agent violates a Bell inequality against the rest), but its effect on control is carried by the efficiency alone, which local classical noise reproduces (\cref{sec:quantum}). Separately, the chaotic guidance layer has an explicit synchronization condition, and the per-agent Lyapunov phase diagrams locate where on the attractor weakly coupled agents are exposed.
+
+\paragraph{Limitations.}
+\begin{itemize}
+\item \emph{Mean-field coupling} (\cref{sec:validity}): valid for engineered agents acting on expectation values, not for free wave packets.
+\item \emph{Oracle actuation}: the aware controller knows $\epsilon_r$ and $\hat{\bm I}_r$ exactly. Measurement back-action, the disturbance that reading a quantum state causes, is not modeled, and the steering field's gauge potential is left out of $H_r$.
+\item \emph{Fictitious couplings and decoupled scales} (\cref{rem:params}): the color charge and gauge fields are fictitious. The $4$\,GeV scale of $H_{\rm fl}$ is not the agents' kinetic energy, and the kinematic mass is not a neutrino mass.
+\item \emph{Model choices in the entangler}: $\mu_{\rm ent}$ and the range $\ell$ are invented. In a rigid formation $\hat{\bm v}_r\approx\hat{\bm v}_s$, so the $\mu_{\nu\nu}$ channel contributes little.
+\item \emph{Shielding is structural}: it requires the disturbance to act through the same charge as the actuator.
+\item \emph{Finite-time chaos}: stability margins use finite-time exponents, which vary between segments, so the threshold in \cref{fig:margin} is broad.
+\item \emph{Statistics}: ten non-overlapping segments of one attractor with one set of gains. E5, E6, B2 and B3 are single runs per setting.
+\item \emph{Certifying entanglement}: certificate (A) needs the global purity, which a device would have to estimate, and under local noise it fails beyond $q\approx\NHsNoiseQSeven$ at seven agents; the pairwise certificates (B) and (C) miss many entangled pairs once entanglement is shared among many agents. The Hilbert--Schmidt checks of \cref{sec:hsnum} use the internal dynamics with the agents held at their slots.
+\item \emph{Quantumness of the motion and of the registers} (\cref{sec:quantum}): mean-field motion is local-realist by construction, so the motion carries no quantum correlations; the internal state stays certifiably entangled only for register coherence times of about one second or more. The Bell tests use ideal projective measurements on the exact state and close none of the experimental loopholes.
+\item \emph{Tuning of the benchmark}: each law is tuned once, to a common bandwidth $\Omega$; a different tuning of each could change the ranking by margins comparable to those found.
+\item \emph{Cost}: the joint state has $N^R$ amplitudes. One long run takes $\NScMinutesMax$ minutes at $R=11$ on two cores, which is the practical limit (\cref{sec:scaling}).
+\end{itemize}
+
+\paragraph{Outlook.} Two extensions would turn the main caveats into results. The first is a weak-measurement model of the $\epsilon_r$ estimate, which would expose a trade-off between what the controller learns and how much entanglement it destroys. The second is branching dynamics for the agents' motion, which V3 shows is what would let the motion itself carry quantum correlations.
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+
+For agents that share an entangled internal state and act on its expectation values, actuation efficiency is purity, and a formation controller must account for it. This paper combined a chaotic guidance layer, which has an explicit synchronization condition, with a tracking loop scheduled on $\epsilon_r$. With this controller, six entangled agents following a Lorenz trajectory hold a time-averaged worst-pair distance error of $\NEnsAwareMean\%$, where a design for a single pure agent gives $\NEnsNaiveMean\%$. The same holds from one to eleven agents over a much longer horizon. There the single-agent design loses formation from eight agents on, while the aware controller stays below $\NScAwareRangeHi\%$; at every size, the aware controller gains from entanglement until its actuators saturate. Of five tracking laws, sliding-mode and PID control hold the formation most tightly, MPC is the best when the actuator limit binds, and PI cannot hold it. In the Hilbert--Schmidt picture the efficiency is basis-free and holds for any number of levels and any group of agents; it becomes direction-dependent for three or more levels, and its loss is certified as entanglement rather than noise. Every agent violates a Bell inequality against the rest of the swarm if the registers stay coherent for about a second, yet a classical swarm depolarized to the same efficiency flies the formation equally well: the quantum resource lives in the internal state and acts on control only through the efficiency. Because the coupling is mean-field, these results apply physically only to engineered agents that act on expectation values.
+
+\appendix
+
+\section{Convergence and window dependence}\label{app:conv}
+A numerical result is trustworthy only if it does not change when the numerical settings change. \Cref{tab:conv} varies the step size at a fixed window of $85\km$, and the window at a fixed step of $8.5\km$. The formation error and both mean exponents agree to within $0.5\%$, far below the variation between segments. The fraction of time followers are locally unstable varies only between $\NWinUnstLo$ and $\NWinUnstHi\%$ over a twentyfold range of windows.
+
+\begin{table}[htbp]
+\centering\small
+\caption{E4 (aware controller, segment 0, settled part). $\bar\lambda_{\rm guid}$ is the mean guidance exponent over agents; $\bar\lambda_{\rm mech}$ is the mean tracking exponent, from twins where run. For $R=3$ the only follower is agent 3. ``Followers unstable'' is the mean over followers.}\label{tab:conv}
+\input{table_convergence.tex}
+\end{table}
+
+\paragraph{Integrator.} The swarm simulations advance the joint state with RK4 and renormalize it after each step. To check that this does not bias the efficiencies, the internal dynamics alone (agents at their slots) were also propagated exactly and with a Strang splitting that applies each agent's flavor evolution and each pair's exchange exactly, using $e^{-i\theta\,\mathrm{SWAP}}=\cos\theta-i\sin\theta\,\mathrm{SWAP}$ (since $\mathrm{SWAP}^2=\mathbbm{1}$), so that it is exactly unitary. \Cref{tab:integrator} shows that the RK4 error in any $\epsilon_r$ is at most $\IntRKMax$, far below every effect reported, and that the splitting is $100$ to $1000$ times more accurate at the same step, with norm preserved to $\IntNormMax$. The swarm code now offers the splitting as an option, with the motion still advanced by RK4 (\cref{app:repro}); no result of the paper changes.
+
+\input{table_integrator.tex}
+
+\section{Results for every swarm size}\label{app:sizes}
+This appendix shows, for each swarm size from $R=1$ to $R=11$, the same views that \cref{sec:results} gives for six agents. All runs are those of experiment S1 (\cref{sec:scaling}): 40 Lorenz units, segment 0, guidance gains rescaled so that the margin $\mu_{\min}/\lambda_{\max}$ is $2.59$ at every size. Each size has two figures.
+{\sloppy
+\begin{itemize}
+\item An \emph{overview} (\cref{fig:size_R01,fig:size_R02,fig:size_R03,fig:size_R04,fig:size_R05,fig:size_R06,fig:size_R07,fig:size_R08,fig:size_R09,fig:size_R10,fig:size_R11}). It shows the aware swarm on the attractor and in the reference frame, as \cref{fig:paths} does for six agents. Below these it shows the worst-pair error $D(t)$, the mean efficiency $\epsb(t)$ and the mean entanglement entropy for every controller run at that size, as \cref{fig:entanglement,fig:formation} do for six agents.
+\item The \emph{three-dimensional Lyapunov phase diagrams} of every agent of the aware run (\cref{fig:lyap_R01,fig:lyap_R02,fig:lyap_R03,fig:lyap_R04,fig:lyap_R05,fig:lyap_R06,fig:lyap_R07,fig:lyap_R08,fig:lyap_R09,fig:lyap_R10,fig:lyap_R11}), as \cref{fig:lyap3d} does for two of the six agents.
+\end{itemize}
+}
+The aware runs were integrated a second time with the full trajectory stored (the runs are deterministic, and the summaries match those of \cref{tab:scaling}). The colors of the agents follow the same order at every size. The colour scale of each Lyapunov figure is set separately for its negative and positive sides, as in \cref{fig:lyap3d}; a figure with no red therefore has no locally unstable stretch at all.
+
+What the figures show, size by size, is the pattern summarized in \cref{sec:scaling}. The aware controller's time-averaged error stays between $\NScAwareRangeLo$ and $\NScAwareRangeHi\%$ at every size, with $D(t)$ fluctuating around that level. The naive error grows with $R$ and, from eight agents on, jumps by orders of magnitude once its efficiency has fallen far enough. In the Lyapunov diagrams, red marks the lower arcs of the two lobes, where the free flow stretches fastest. The red is most extensive at the smallest sizes, where the margin-matched gains are weakest: with one or two agents every agent is an anchor, yet it is locally unstable $\NSzAnchUnstOne\%$ ($R=1$) and $\NSzAnchUnstTwo\%$ ($R=2$) of the settled time. From $R=3$ on the anchors are pinned more strongly than the followers and are almost never locally unstable, while the followers' red stretches narrow as $R$ grows and vanish from $R=7$ on.
+
+\clearpage
+\input{appendix_sizes.tex}
+
+\section{Reproducibility}\label{app:repro}
+\begin{verbatim}
+uv sync
+uv run qse3-sim swarm                 # E1-type run with all per-agent figures
+uv run python paper/experiments.py    # E1-E7 (about 40 minutes on 2 cores)
+uv run python paper/make_figures.py   # figures/
+uv run python paper/make_numbers.py   # numbers.tex, tables
+uv run pytest                         # Lemma 1, Props. 1-2, gauge tests
+uv run python paper/scaling.py        # S1-S3 (about 9 hours on 2 cores)
+uv run python paper/scaling_convergence.py   # half-step check at R = 9
+uv run python paper/scaling_traj.py   # S1 aware runs with full trajectories
+uv run python paper/scaling_sweeps.py # S4 (about 6 hours)
+uv run python paper/make_scaling_figures.py  # scaling figures and tables
+uv run python paper/make_size_figures.py     # per-size figures
+uv run python paper/make_size_tex.py         # per-size appendix and table
+uv run python paper/benchmark.py      # B1-B4 (about 5 hours on 2 cores)
+uv run python paper/make_benchmark.py # benchmark tables and figure
+cd validation
+python -m pytest -q tests                      # reference values
+python scripts/h1_hilbert_schmidt.py           # H1 (seconds)
+python scripts/make_h1_figures.py              # H1 figure, table and macros
+python scripts/v1_bell.py                      # V1 (about 30 minutes)
+python scripts/v2_decoherence.py               # V2 (about 15 minutes)
+python scripts/v3_motion_bell.py               # V3 (seconds)
+python scripts/q1_classical_baseline.py        # Q1 on the full swarm (minutes)
+python scripts/integrator_compare.py           # RK4 vs Strang splitting
+python scripts/make_validation_figure.py       # figure for V1-V3
+uv run qse3-sim swarm --quantum-integrator strang  # unitary step
+\end{verbatim}
+In the swarm code the scalar actuation efficiency $\epsilon_r$ is called \texttt{eta}; in the validation package's \texttt{hs\_entanglement.py}, \texttt{eps} is $\epsilon_r$ and \texttt{eta} is the directional efficiency $\eta_r$.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{Oh2015} K.-K. Oh, M.-C. Park, and H.-S. Ahn, ``A survey of multi-agent formation control,'' \emph{Automatica} \textbf{53}, 424--440 (2015). doi:10.1016/j.automatica.2014.10.022
+
+\bibitem{OlfatiSaber2006} R. Olfati-Saber, ``Flocking for multi-agent dynamic systems: algorithms and theory,'' \emph{IEEE Trans. Autom. Control} \textbf{51}, 401--420 (2006). doi:10.1109/TAC.2005.864190
+
+\bibitem{OlfatiSaber2007} R. Olfati-Saber, J. A. Fax, and R. M. Murray, ``Consensus and cooperation in networked multi-agent systems,'' \emph{Proc. IEEE} \textbf{95}, 215--233 (2007). doi:10.1109/JPROC.2006.887293
+
+\bibitem{Nakamura2001} Y. Nakamura and A. Sekiguchi, ``The chaotic mobile robot,'' \emph{IEEE Trans. Robot. Autom.} \textbf{17}, 898--904 (2001). doi:10.1109/70.976022
+
+\bibitem{Pecora1990} L. M. Pecora and T. L. Carroll, ``Synchronization in chaotic systems,'' \emph{Phys. Rev. Lett.} \textbf{64}, 821--824 (1990). doi:10.1103/PhysRevLett.64.821
+
+\bibitem{Pecora1997} L. M. Pecora, T. L. Carroll, G. A. Johnson, D. J. Mar, and J. F. Heagy, ``Fundamentals of synchronization in chaotic systems, concepts, and applications,'' \emph{Chaos} \textbf{7}, 520--543 (1997). doi:10.1063/1.166278
+
+\bibitem{Pecora1998} L. M. Pecora and T. L. Carroll, ``Master stability functions for synchronized coupled systems,'' \emph{Phys. Rev. Lett.} \textbf{80}, 2109--2112 (1998). doi:10.1103/PhysRevLett.80.2109
+
+\bibitem{Wang2002} X. F. Wang and G. Chen, ``Pinning control of scale-free dynamical networks,'' \emph{Physica A} \textbf{310}, 521--531 (2002). doi:10.1016/S0378-4371(02)00772-0
+
+\bibitem{Wolfenstein1978} L. Wolfenstein, ``Neutrino oscillations in matter,'' \emph{Phys. Rev. D} \textbf{17}, 2369--2374 (1978). doi:10.1103/PhysRevD.17.2369
+
+\bibitem{Mikheyev1985} S. P. Mikheyev and A. Yu. Smirnov, ``Resonance amplification of oscillations in matter and spectroscopy of solar neutrinos,'' \emph{Sov. J. Nucl. Phys.} \textbf{42}, 913--917 (1985) [Yad. Fiz. \textbf{42}, 1441 (1985)].
+
+\bibitem{Wong1970} S. K. Wong, ``Field and particle equations for the classical Yang-Mills field and particles with isotopic spin,'' \emph{Il Nuovo Cimento A} \textbf{65}, 689--694 (1970). doi:10.1007/BF02892134
+
+\bibitem{Pantaleone1992} J. Pantaleone, ``Neutrino oscillations at high densities,'' \emph{Phys. Lett. B} \textbf{287}, 128--132 (1992). doi:10.1016/0370-2693(92)91887-F
+
+\bibitem{Pehlivan2011} Y. Pehlivan, A. B. Balantekin, T. Kajino, and T. Yoshida, ``Invariants of collective neutrino oscillations,'' \emph{Phys. Rev. D} \textbf{84}, 065008 (2011). doi:10.1103/PhysRevD.84.065008
+
+\bibitem{Cervia2019} M. J. Cervia, A. V. Patwardhan, A. B. Balantekin, S. N. Coppersmith, and C. W. Johnson, ``Entanglement and collective flavor oscillations in a dense neutrino gas,'' \emph{Phys. Rev. D} \textbf{100}, 083001 (2019). doi:10.1103/PhysRevD.100.083001
+
+\bibitem{Mazzarella2015} L. Mazzarella, A. Sarlette, and F. Ticozzi, ``Consensus for quantum networks: symmetry from gossip interactions,'' \emph{IEEE Trans. Autom. Control} \textbf{60}, 158--172 (2015). doi:10.1109/TAC.2014.2336351
+
+\bibitem{Shi2016} G. Shi, D. Dong, I. R. Petersen, and K. H. Johansson, ``Reaching a quantum consensus: master equations that generate symmetrization and synchronization,'' \emph{IEEE Trans. Autom. Control} \textbf{61}, 374 (2016). doi:10.1109/TAC.2015.2434034
+
+\bibitem{Mannone2026} M. Mannone, M. Anand, P. Fazio, and A. Swikir, ``Density matrix-based dynamics for quantum robotic swarms,'' \emph{Robot. Auton. Syst.} \textbf{200}, 105418 (2026). doi:10.1016/j.robot.2026.105418
+
+\bibitem{Esteban2020} I. Esteban, M. C. Gonzalez-Garcia, M. Maltoni, T. Schwetz, and A. Zhou, ``The fate of hints: updated global analysis of three-flavor neutrino oscillations,'' \emph{JHEP} \textbf{09}, 178 (2020). doi:10.1007/JHEP09(2020)178
+
+\bibitem{Ehrenfest1927} P. Ehrenfest, ``Bemerkung \"uber die angen\"aherte G\"ultigkeit der klassischen Mechanik innerhalb der Quantenmechanik,'' \emph{Z. Phys.} \textbf{45}, 455--457 (1927). doi:10.1007/BF01329203
+
+\bibitem{Lorenz1963} E. N. Lorenz, ``Deterministic nonperiodic flow,'' \emph{J. Atmos. Sci.} \textbf{20}, 130--141 (1963). doi:10.1175/1520-0469(1963)020\textless0130:DNF\textgreater2.0.CO;2
+
+\bibitem{Benettin1980} G. Benettin, L. Galgani, A. Giorgilli, and J.-M. Strelcyn, ``Lyapunov characteristic exponents for smooth dynamical systems and for Hamiltonian systems; a method for computing all of them. Part 1: Theory,'' \emph{Meccanica} \textbf{15}, 9--20 (1980). doi:10.1007/BF02128236
+
+\bibitem{Wolf1985} A. Wolf, J. B. Swift, H. L. Swinney, and J. A. Vastano, ``Determining Lyapunov exponents from a time series,'' \emph{Physica D} \textbf{16}, 285--317 (1985). doi:10.1016/0167-2789(85)90011-9
+
+\bibitem{Tully1990} J. C. Tully, ``Molecular dynamics with electronic transitions,'' \emph{J. Chem. Phys.} \textbf{93}, 1061--1071 (1990). doi:10.1063/1.459170
+
+\bibitem{Tully2012} J. C. Tully, ``Perspective: Nonadiabatic dynamics theory,'' \emph{J. Chem. Phys.} \textbf{137}, 22A301 (2012). doi:10.1063/1.4757762
+
+\bibitem{Giunti1998} C. Giunti and C. W. Kim, ``Coherence of neutrino oscillations in the wave packet approach,'' \emph{Phys. Rev. D} \textbf{58}, 017301 (1998). doi:10.1103/PhysRevD.58.017301
+
+\bibitem{Wiseman2009} H. M. Wiseman and G. J. Milburn, \emph{Quantum Measurement and Control} (Cambridge University Press, 2009). doi:10.1017/CBO9780511813948
+
+
+\bibitem{Bertlmann2008} R. A. Bertlmann and P. Krammer, ``Bloch vectors for qudits,'' \emph{J. Phys. A: Math. Theor.} \textbf{41}, 235303 (2008). doi:10.1088/1751-8113/41/23/235303
+
+\bibitem{Rungta2001} P. Rungta, V. Bu\v{z}ek, C. M. Caves, M. Hillery, and G. J. Milburn, ``Universal state inversion and concurrence in arbitrary dimensions,'' \emph{Phys. Rev. A} \textbf{64}, 042315 (2001). doi:10.1103/PhysRevA.64.042315
+
+\bibitem{Vidal2000} G. Vidal, ``Entanglement monotones,'' \emph{J. Mod. Opt.} \textbf{47}, 355--376 (2000). doi:10.1080/09500340008244048
+
+\bibitem{Nielsen2001} M. A. Nielsen and J. Kempe, ``Separable states are more disordered globally than locally,'' \emph{Phys. Rev. Lett.} \textbf{86}, 5184--5187 (2001). doi:10.1103/PhysRevLett.86.5184
+
+\bibitem{deVicente2007} J. I. de Vicente, ``Separability criteria based on the Bloch representation of density matrices,'' \emph{Quantum Inf. Comput.} \textbf{7}, 624--638 (2007). doi:10.26421/QIC7.7-5
+
+\bibitem{Collins2002} D. Collins, N. Gisin, N. Linden, S. Massar, and S. Popescu, ``Bell inequalities for arbitrarily high-dimensional systems,'' \emph{Phys. Rev. Lett.} \textbf{88}, 040404 (2002). doi:10.1103/PhysRevLett.88.040404
+
+\bibitem{Acin2002} A. Ac\'{\i}n, T. Durt, N. Gisin, and J. I. Latorre, ``Quantum nonlocality in two three-level systems,'' \emph{Phys. Rev. A} \textbf{65}, 052325 (2002). doi:10.1103/PhysRevA.65.052325
+
+\bibitem{Gisin1991} N. Gisin, ``Bell's inequality holds for all non-product states,'' \emph{Phys. Lett. A} \textbf{154}, 201--202 (1991). doi:10.1016/0375-9601(91)90805-I
+
+\bibitem{Strang1968} G. Strang, ``On the construction and comparison of difference schemes,'' \emph{SIAM J. Numer. Anal.} \textbf{5}, 506--517 (1968). doi:10.1137/0705041
+
+\bibitem{Peres1996} A. Peres, ``Separability criterion for density matrices,'' \emph{Phys. Rev. Lett.} \textbf{77}, 1413--1415 (1996). doi:10.1103/PhysRevLett.77.1413
+
+\end{thebibliography}
+
+\end{document}

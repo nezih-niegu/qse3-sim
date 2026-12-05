@@ -1,0 +1,20 @@
+\begin{table}[t]\centering\small
+\caption{Experiment Q1, classical baseline on the full swarm (aware controller, horizon of one run, settled part). \emph{Classical}: no entanglement, each agent depolarized at every instant to the entangled run's efficiency $\epsilon_r(t)$. \emph{Pure}: no entanglement, no noise. $\langle D\rangle$ and $\max D$: mean and maximum worst-pair distance error; gap: largest distance between an agent and its counterpart in the entangled run; A: fraction of agents for which certificate A holds at the end.}\label{tab:q1}
+\begin{tabular}{@{}rlrrrrr@{}}\toprule
+$R$ & swarm & $\langle D\rangle$ (\%) & $\max D$ (\%) & mean $\epsilon_r$ & gap (km) & A\\\midrule
+3 & entangled & 0.177 & 0.787 & 0.713 & -- & 1\\
+ & classical & 0.180 & 0.802 & 0.713 & 0.30 & 0\\
+ & pure & 0.307 & 1.489 & 1.000 & 0.66 & --\\
+\addlinespace
+4 & entangled & 0.157 & 0.600 & 0.672 & -- & 1\\
+ & classical & 0.158 & 0.657 & 0.672 & 0.42 & 0\\
+ & pure & 0.299 & 1.496 & 1.000 & 1.03 & --\\
+\addlinespace
+5 & entangled & 0.151 & 0.500 & 0.628 & -- & 1\\
+ & classical & 0.164 & 0.699 & 0.628 & 0.19 & 0\\
+ & pure & 0.324 & 1.517 & 1.000 & 0.69 & --\\
+\addlinespace
+6 & entangled & 0.172 & 0.553 & 0.591 & -- & 1\\
+ & classical & 0.176 & 0.586 & 0.591 & 0.16 & 0\\
+ & pure & 0.374 & 1.393 & 1.000 & 0.62 & --\\
+\bottomrule\end{tabular}\end{table}
