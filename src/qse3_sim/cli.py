@@ -415,6 +415,8 @@ def swarm(
     mu_nunu: float = typer.Option(2.0e-3, "--mu-nunu", help="nu-nu forward scattering, km^-1"),
     ent_range: float = typer.Option(150.0, "--ent-range", help="Entangler kernel length, km"),
     no_entangle: bool = typer.Option(False, "--no-entangle", help="Product states only"),
+    integrator: str = typer.Option("rk4", "--quantum-integrator",
+                                   help="Internal-state step: 'rk4' or 'strang' (exactly unitary)"),
     controller: str = typer.Option("aware", "--controller", help="'aware' or 'naive'"),
     compare: bool = typer.Option(True, "--compare/--no-compare",
                                  help="Also run naive and unentangled baselines"),
@@ -467,7 +469,8 @@ def swarm(
             eta_target=max(eta_floor + 0.25, 0.6),
         )
         params = sw.SwarmParams(mass=mass, topological_gain=gain, mu_ent=mu_ent,
-                                mu_nunu=mu_nunu, ent_range=ent_range, entangle=entangle)
+                                mu_nunu=mu_nunu, ent_range=ent_range, entangle=entangle,
+                                quantum_integrator=integrator)
         return sw.EntangledSwarm(h, matter, field, params, ctl, ref, offsets, guide)
 
     lam_ref = ref.lyapunov_spectrum()

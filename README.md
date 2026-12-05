@@ -339,7 +339,16 @@ uv run qse3-sim swarm --topology all                               # all-to-all 
 uv run qse3-sim swarm --controller naive --no-compare              # the naive loop on its own
 uv run qse3-sim swarm --mu-ent 5e-4                                # entangle faster
 uv run qse3-sim swarm --robots 4 --no-twins --steps 1000           # quick look, ~15 s
+uv run qse3-sim swarm --quantum-integrator strang                  # exactly unitary internal step
 ```
+
+`--quantum-integrator strang` advances the joint internal state with a symmetric
+(Strang) splitting: each robot's one-body term exactly at both ends of the step,
+each pair exchange exactly in the middle via `exp(-i th SWAP) = cos th - i sin th SWAP`,
+all with the Hamiltonian at the step midpoint. It is second order and preserves
+the norm to rounding (no renormalisation). The motion is still advanced by RK4.
+The default stays `rk4`; on the internal dynamics alone the two differ by at most
+8e-5 in any efficiency (see `validation/`), so no reported result changes.
 
 Cost grows as `N^R`. The main run with twins integrates R+1 copies of the
 swarm and takes about 5 minutes at the defaults; `--no-twins` skips the
@@ -427,10 +436,32 @@ uv run python paper/make_gif.py             # docs/swarm_R11.gif, docs/swarm_R06
 ```
 
 
+## Is it quantum? (`validation/`)
+
+`validation/` tests what in the model is genuinely quantum
+(paper Sections 10–11; details in `validation/README.md`):
+
+- **V1, Bell tests**: every robot violates the CGLMP inequality against the rest
+  of the swarm at every size R = 2–8 (I3 = 2.62–2.91, classical bound 2); from
+  three robots on no pair does: the entanglement is shared, not pairwise.
+- **V2, decoherence**: with register coherence times T2 of 1 s or more every robot
+  stays certified entangled over a run (85 ms); at 100 ms certification fails;
+  at 10 ms and below the efficiency loss is noise, not entanglement.
+- **Q1, classical baseline** on this simulator: an unentangled swarm, depolarised
+  to the same efficiency at every instant, holds the formation as well (within
+  0.013 percentage points, R = 3–6). Formation performance alone cannot tell
+  entanglement from noise; certificate A can (all vs none).
+- **V3, motion**: mean-field motion can never violate a Bell inequality; fully
+  quantum (branching) motion does once branches separate by > 3.5 packet widths.
+
+```bash
+cd validation && python -m pytest -q tests && python scripts/q1_classical_baseline.py
+```
+
 ## Paper
 
-`paper/` holds a LaTeX paper (`main.tex`, compiled `main.pdf`) with the full
-mathematical development:
+`paper/` holds the LaTeX paper (`main.tex`, compiled `main.pdf`, figures and
+generated macro and table files) with the full mathematical development:
 
 - the swap lemma
 - efficiency as purity
@@ -438,9 +469,14 @@ mathematical development:
 - the tracking-exponent proposition
 - the shielding scaling argument
 - the mean-field validity analysis
-- the scaling study to 11 robots (section 8)
+- the scaling study to 11 robots, the control-law benchmark
+- the Hilbert–Schmidt formulation and its certificates
+- the Bell, decoherence and classical-baseline tests (from `validation/`)
 
-Every number in it is a macro generated from the experiment data:
+Every number in it is a macro generated from the experiment data. The
+experiment drivers for E1–E7, S1–S4 and B1–B4 listed below (and the control-law
+variants PI/PID/SMC/MPC that B1–B4 use) are not part of this repository version;
+their generated macro and table files are kept in `paper/` so the paper compiles.
 
 ```bash
 uv run python paper/experiments.py    # E1-E7, ~40 min on 2 cores -> paper/data/

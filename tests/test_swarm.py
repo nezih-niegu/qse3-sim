@@ -261,3 +261,49 @@ def test_record_every_subsamples_without_changing_dynamics(ref) -> None:
     b = sw.run(sw.initial_state(), 400.0, 40, twins=False, diagnostics=False, record_every=5)
     assert len(b.t) == 9
     assert np.allclose(a.x[::5], b.x, atol=1e-12)
+
+
+# -- exactly unitary internal-state step ---------------------------------------------
+
+
+def _strang_swarm(ref, integrator, robots=4):
+    return EntangledSwarm(
+        FlavorHamiltonian(4.0), MATTER_PROFILES["uniform"](), GAUGE_FIELDS["helical"](),
+        SwarmParams(mu_ent=2e-3, quantum_integrator=integrator), FormationController(), ref,
+        formation_offsets(robots, 40.0), GuidanceNetwork(),
+    )
+
+
+def test_strang_step_is_unitary_and_matches_rk4(ref) -> None:
+    rk, sp = _strang_swarm(ref, "rk4"), _strang_swarm(ref, "strang")
+    s_rk = s_sp = rk.initial_state()
+    dt = 2.0
+    for k in range(40):
+        s_rk, s_sp = rk.step(s_rk, k * dt, dt, 1.0), sp.step(s_sp, k * dt, dt, 1.0)
+    assert sp.drift_norm < 1e-12  # unitary: nothing for the renormalisation to remove
+    overlap = abs(np.vdot(s_rk.psi.ravel(), s_sp.psi.ravel()))
+    assert overlap == pytest.approx(1.0, abs=1e-6)
+    assert np.allclose(s_rk.x, s_sp.x, atol=1e-6)
+
+
+def test_strang_step_is_second_order(ref) -> None:
+    sw = _strang_swarm(ref, "strang", robots=3)
+    s0 = sw.initial_state()
+    t_end = 40.0
+
+    def final(n):
+        s = s0
+        for k in range(n):
+            s = sw.step(s, k * t_end / n, t_end / n, 1.0)
+        return s.psi.ravel()
+
+    exact = final(320)
+    e1 = np.linalg.norm(final(20) - exact)
+    e2 = np.linalg.norm(final(40) - exact)
+    assert 3.0 < e1 / e2 < 5.0  # halving dt cuts the error about four times
+
+
+def test_unknown_integrator_is_rejected(ref) -> None:
+    sw = _strang_swarm(ref, "euler", robots=2)
+    with pytest.raises(ValueError):
+        sw.step(sw.initial_state(), 0.0, 1.0, 1.0)

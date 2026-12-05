@@ -428,6 +428,11 @@ class SwarmParams:
     mu_nunu: float = 2.0e-3  # km^-1, forward scattering (1 - cos) channel
     ent_range: float = 150.0  # km, kernel length ell
     entangle: bool = True
+    # "rk4": the internal state is advanced by the same RK4 stages as the motion and
+    # renormalised. "strang": the internal state is advanced by an exactly unitary
+    # symmetric (Strang) splitting with the Hamiltonian frozen at the step midpoint;
+    # second order, no renormalisation needed (see quantum_step_strang).
+    quantum_integrator: str = "rk4"
 
 
 @dataclass
@@ -747,6 +752,14 @@ class EntangledSwarm:
         new = [b + dt / 6 * (a1 + 2 * a2 + 2 * a3 + a4)
                for b, a1, a2, a3, a4 in zip(new, k1, k2, k3, k4)]
         x, u, psi, g = new
+        if self.p.quantum_integrator == "strang":
+            # motion from RK4 as before; internal state from the unitary splitting,
+            # with positions and velocities taken at the step midpoint
+            xm = 0.5 * (s.x + x)
+            um = np.array([normalize_four_velocity(ui) for ui in 0.5 * (s.u + u)])
+            psi = self.quantum_step_strang(s.psi, xm, um, dt, throttle)
+        elif self.p.quantum_integrator != "rk4":
+            raise ValueError(f"unknown quantum_integrator {self.p.quantum_integrator!r}")
         # integration drift before the projections (reported, then removed)
         norms = (np.linalg.norm(psi, axis=1, keepdims=True) if self.product
                  else np.linalg.norm(psi))
@@ -755,6 +768,45 @@ class EntangledSwarm:
         self.drift_shell = max(self.drift_shell, float(np.max(np.abs(shell - 1.0))))
         u = np.array([normalize_four_velocity(ui) for ui in u])
         return SwarmState(x, u, psi / norms, g)
+
+    def quantum_step_strang(self, psi: np.ndarray, x: np.ndarray, u: np.ndarray, dt: float,
+                            throttle: float) -> np.ndarray:
+        """Exactly unitary step of the internal state (symmetric Strang splitting).
+
+        H = sum_r H_r + sum_{i<j} (w_ij / 2) SWAP_ij, evaluated at (x, u). The one-robot
+        terms commute with each other and are applied exactly, exp(-i H_r dt/2), at both
+        ends; the pair terms are applied exactly in the middle, forward then reversed,
+        using exp(-i th SWAP) = cos th - i sin th SWAP (SWAP^2 = 1). Second order in dt,
+        norm preserved to rounding.
+        """
+        xdot = u / u[:, :1]
+        half = []
+        for i in range(self.r):
+            h_i = self.h.total(self.matter.potential(x[i])) + self.gauge.connection_term(
+                x[i], xdot[i])
+            w, v = np.linalg.eigh(0.5 * (h_i + h_i.conj().T))
+            half.append((v * np.exp(-0.5j * dt * w)) @ v.conj().T)
+        if self.product:
+            return np.einsum("rij,rj->ri", np.array(half), psi)
+
+        def local(p):
+            for i in range(self.r):
+                p = _apply_local(p, half[i], i)
+            return p
+
+        def pair(p, w, i, j):
+            th = 0.25 * w * dt  # (w/2) * (dt/2)
+            return np.cos(th) * p - 1j * np.sin(th) * np.swapaxes(p, i, j)
+
+        weights = list(zip(self.pair_weights(x, u, throttle), self.pairs))
+        psi = local(psi)
+        for w, (i, j) in weights:
+            if w != 0.0:
+                psi = pair(psi, w, i, j)
+        for w, (i, j) in reversed(weights):
+            if w != 0.0:
+                psi = pair(psi, w, i, j)
+        return local(psi)
 
     def _guidance_step(self, s: np.ndarray, t: float, dt: float) -> np.ndarray:
         """RK4 on the guidance oscillators alone (same stages as in `step`)."""

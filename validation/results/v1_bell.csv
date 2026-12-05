@@ -1,0 +1,120 @@
+R,test,CGLMP_I3
+2,agent vs rest,2.6208
+2,agent vs rest,2.6208
+2,pair,2.6208
+3,agent vs rest,2.913
+3,agent vs rest,2.9144
+3,agent vs rest,2.913
+3,pair,2.0
+3,pair,2.0
+3,pair,2.0
+4,agent vs rest,2.888
+4,agent vs rest,2.7646
+4,agent vs rest,2.7646
+4,agent vs rest,2.8879
+4,pair,1.1645
+4,pair,1.1461
+4,pair,1.64
+4,pair,1.1031
+4,pair,1.1461
+4,pair,1.1645
+5,agent vs rest,2.8556
+5,agent vs rest,2.8451
+5,agent vs rest,2.8336
+5,agent vs rest,2.8451
+5,agent vs rest,2.8556
+5,pair,1.4969
+5,pair,0.8398
+5,pair,0.9891
+5,pair,1.4439
+5,pair,0.8317
+5,pair,1.5404
+5,pair,0.9891
+5,pair,0.8317
+5,pair,0.8398
+5,pair,1.4969
+6,agent vs rest,2.9126
+6,agent vs rest,2.9104
+6,agent vs rest,2.9124
+6,agent vs rest,2.9124
+6,agent vs rest,2.9104
+6,agent vs rest,2.9126
+6,pair,1.1942
+6,pair,1.1882
+6,pair,0.787
+6,pair,1.2296
+6,pair,1.2307
+6,pair,1.2103
+6,pair,1.2116
+6,pair,0.7822
+6,pair,1.2296
+6,pair,1.2326
+6,pair,1.2116
+6,pair,0.787
+6,pair,1.2103
+6,pair,1.1882
+6,pair,1.1942
+7,agent vs rest,2.8912
+7,agent vs rest,2.9016
+7,agent vs rest,2.8926
+7,agent vs rest,2.8851
+7,agent vs rest,2.8926
+7,agent vs rest,2.9016
+7,agent vs rest,2.8912
+7,pair,0.9456
+7,pair,0.8809
+7,pair,0.9345
+7,pair,0.8994
+7,pair,0.9042
+7,pair,0.8864
+7,pair,0.7423
+7,pair,0.9329
+7,pair,0.8631
+7,pair,0.7119
+7,pair,0.9042
+7,pair,0.938
+7,pair,0.6902
+7,pair,0.8631
+7,pair,0.8994
+7,pair,0.938
+7,pair,0.9329
+7,pair,0.9345
+7,pair,0.7423
+7,pair,0.8809
+7,pair,0.9456
+8,agent vs rest,2.9033
+8,agent vs rest,2.903
+8,agent vs rest,2.9058
+8,agent vs rest,2.8999
+8,agent vs rest,2.8999
+8,agent vs rest,2.9058
+8,agent vs rest,2.903
+8,agent vs rest,2.9033
+8,pair,0.968
+8,pair,0.7788
+8,pair,0.8286
+8,pair,0.947
+8,pair,0.811
+8,pair,0.7646
+8,pair,0.8954
+8,pair,0.7802
+8,pair,0.9851
+8,pair,0.7996
+8,pair,0.8089
+8,pair,1.0366
+8,pair,0.7646
+8,pair,0.843
+8,pair,0.7773
+8,pair,0.8456
+8,pair,0.8089
+8,pair,0.811
+8,pair,1.0202
+8,pair,0.7773
+8,pair,0.7996
+8,pair,0.947
+8,pair,0.843
+8,pair,0.9851
+8,pair,0.8286
+8,pair,0.7802
+8,pair,0.7788
+8,pair,0.968
